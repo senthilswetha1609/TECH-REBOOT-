@@ -5,6 +5,7 @@ const ctx = canvas.getContext("2d");
 
 const screens = {
   start: document.getElementById("start-screen"),
+  welcome: document.getElementById("welcome-screen"),
   game: document.getElementById("game-screen"),
   complete: document.getElementById("complete-screen")
 };
@@ -32,7 +33,18 @@ let completed = false;
 
 function showScreen(name) {
   Object.entries(screens).forEach(([key, screen]) => {
-    screen.classList.toggle("hidden", key !== name);
+    if (key === name) {
+      screen.classList.remove("hidden");
+      screen.classList.remove("screen-leaving");
+      requestAnimationFrame(() => screen.classList.add("screen-active"));
+    } else if (!screen.classList.contains("hidden")) {
+      screen.classList.remove("screen-active");
+      screen.classList.add("screen-leaving");
+      window.setTimeout(() => {
+        screen.classList.add("hidden");
+        screen.classList.remove("screen-leaving");
+      }, 360);
+    }
   });
 }
 
@@ -230,9 +242,10 @@ canvas.addEventListener("pointerup", event => {
 
 document.getElementById("start-button").addEventListener("click", () => {
   levelIndex = 0;
-  showScreen("game");
-  makeLevel(levelIndex);
+  showScreen("welcome");
 });
+
+document.getElementById("back-menu-button").addEventListener("click", () => showScreen("start"));
 
 document.getElementById("restart-button").addEventListener("click", () => makeLevel(levelIndex));
 
