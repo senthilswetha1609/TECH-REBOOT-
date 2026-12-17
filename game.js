@@ -34,8 +34,64 @@ let activeWire = null;
 let completed = false;
 const technician = {
   x: gameAreaCanvas ? gameAreaCanvas.width * 0.18 : 230,
-  y: gameAreaCanvas ? gameAreaCanvas.height * 0.66 : 475
+  y: gameAreaCanvas ? gameAreaCanvas.height * 0.66 : 475,
+  speed: 260
 };
+const pressedKeys = new Set();
+const technicianBounds = { left: 76, right: 1204, top: 132, bottom: 625 };
+let gameAreaAnimationFrame = null;
+let lastGameAreaTime = null;
+
+window.addEventListener("keydown", event => {
+  const key = event.key.toLowerCase();
+  if (["w", "a", "s", "d", "arrowup", "arrowleft", "arrowdown", "arrowright"].includes(key)) {
+    pressedKeys.add(key);
+    event.preventDefault();
+  }
+});
+
+window.addEventListener("keyup", event => pressedKeys.delete(event.key.toLowerCase()));
+window.addEventListener("blur", () => pressedKeys.clear());
+
+function updateTechnician(deltaTime) {
+  let horizontal = 0;
+  let vertical = 0;
+  if (pressedKeys.has("a") || pressedKeys.has("arrowleft")) horizontal -= 1;
+  if (pressedKeys.has("d") || pressedKeys.has("arrowright")) horizontal += 1;
+  if (pressedKeys.has("w") || pressedKeys.has("arrowup")) vertical -= 1;
+  if (pressedKeys.has("s") || pressedKeys.has("arrowdown")) vertical += 1;
+
+  if (horizontal !== 0 && vertical !== 0) {
+    horizontal *= Math.sqrt(0.5);
+    vertical *= Math.sqrt(0.5);
+  }
+
+  technician.x += horizontal * technician.speed * deltaTime;
+  technician.y += vertical * technician.speed * deltaTime;
+  technician.x = Math.max(technicianBounds.left, Math.min(technicianBounds.right, technician.x));
+  technician.y = Math.max(technicianBounds.top, Math.min(technicianBounds.bottom, technician.y));
+}
+
+function animateGameArea(time) {
+  if (screens.welcome.classList.contains("hidden")) {
+    gameAreaAnimationFrame = null;
+    lastGameAreaTime = null;
+    return;
+  }
+  if (lastGameAreaTime === null) lastGameAreaTime = time;
+  const deltaTime = Math.min((time - lastGameAreaTime) / 1000, 0.05);
+  lastGameAreaTime = time;
+  updateTechnician(deltaTime);
+  drawGameArea();
+  gameAreaAnimationFrame = requestAnimationFrame(animateGameArea);
+}
+
+function startGameAreaAnimation() {
+  if (gameAreaAnimationFrame === null) {
+    lastGameAreaTime = null;
+    gameAreaAnimationFrame = requestAnimationFrame(animateGameArea);
+  }
+}
 
 function showScreen(name) {
   Object.entries(screens).forEach(([key, screen]) => {
@@ -45,6 +101,7 @@ function showScreen(name) {
       requestAnimationFrame(() => screen.classList.add("screen-active"));
       if (key === "welcome") {
         drawGameArea();
+        startGameAreaAnimation();
       }
     } else if (!screen.classList.contains("hidden")) {
       screen.classList.remove("screen-active");
@@ -52,6 +109,12 @@ function showScreen(name) {
       window.setTimeout(() => {
         screen.classList.add("hidden");
         screen.classList.remove("screen-leaving");
+        if (key === "welcome" && gameAreaAnimationFrame !== null) {
+          cancelAnimationFrame(gameAreaAnimationFrame);
+          gameAreaAnimationFrame = null;
+          lastGameAreaTime = null;
+          pressedKeys.clear();
+        }
       }, 360);
     }
   });
@@ -107,7 +170,143 @@ function drawGameArea() {
   gameAreaCtx.stroke();
   gameAreaCtx.shadowBlur = 0;
 
+  drawDamagedMachine(width * 0.68, height * 0.58);
   drawTechnician(technician.x, technician.y);
+}
+
+function drawDamagedMachine(x, y) {
+  gameAreaCtx.save();
+  gameAreaCtx.translate(x, y);
+
+  gameAreaCtx.fillStyle = "rgba(173, 102, 255, 0.11)";
+  gameAreaCtx.shadowColor = "#ad66ff";
+  gameAreaCtx.shadowBlur = 35;
+  gameAreaCtx.beginPath();
+  gameAreaCtx.ellipse(0, 172, 150, 24, 0, 0, Math.PI * 2);
+  gameAreaCtx.fill();
+  gameAreaCtx.shadowBlur = 0;
+
+  // Main damaged computer enclosure
+  const body = gameAreaCtx.createLinearGradient(-145, -180, 145, 170);
+  body.addColorStop(0, "#334d70");
+  body.addColorStop(0.48, "#182845");
+  body.addColorStop(1, "#10172e");
+  gameAreaCtx.fillStyle = body;
+  gameAreaCtx.strokeStyle = "#49d7ff";
+  gameAreaCtx.lineWidth = 4;
+  gameAreaCtx.beginPath();
+  gameAreaCtx.moveTo(-138, -150);
+  gameAreaCtx.lineTo(105, -150);
+  gameAreaCtx.lineTo(145, -112);
+  gameAreaCtx.lineTo(145, 146);
+  gameAreaCtx.lineTo(-145, 146);
+  gameAreaCtx.closePath();
+  gameAreaCtx.fill();
+  gameAreaCtx.stroke();
+
+  // Upper damaged panel
+  gameAreaCtx.fillStyle = "#0b1830";
+  gameAreaCtx.strokeStyle = "rgba(73, 215, 255, 0.65)";
+  gameAreaCtx.beginPath();
+  gameAreaCtx.roundRect(-118, -122, 236, 93, 12);
+  gameAreaCtx.fill();
+  gameAreaCtx.stroke();
+
+  // Cracked screen
+  gameAreaCtx.fillStyle = "#071020";
+  gameAreaCtx.strokeStyle = "#ad66ff";
+  gameAreaCtx.shadowColor = "#ad66ff";
+  gameAreaCtx.shadowBlur = 14;
+  gameAreaCtx.beginPath();
+  gameAreaCtx.roundRect(-92, -102, 184, 58, 8);
+  gameAreaCtx.fill();
+  gameAreaCtx.stroke();
+  gameAreaCtx.shadowBlur = 0;
+
+  gameAreaCtx.strokeStyle = "rgba(173, 102, 255, 0.9)";
+  gameAreaCtx.lineWidth = 2;
+  gameAreaCtx.beginPath();
+  gameAreaCtx.moveTo(12, -102);
+  gameAreaCtx.lineTo(-2, -84);
+  gameAreaCtx.lineTo(16, -69);
+  gameAreaCtx.moveTo(-2, -84);
+  gameAreaCtx.lineTo(-25, -75);
+  gameAreaCtx.moveTo(16, -69);
+  gameAreaCtx.lineTo(36, -55);
+  gameAreaCtx.stroke();
+
+  // Broken side casing
+  gameAreaCtx.fillStyle = "#263d61";
+  gameAreaCtx.beginPath();
+  gameAreaCtx.moveTo(105, -150);
+  gameAreaCtx.lineTo(145, -112);
+  gameAreaCtx.lineTo(126, -87);
+  gameAreaCtx.lineTo(107, -108);
+  gameAreaCtx.closePath();
+  gameAreaCtx.fill();
+  gameAreaCtx.stroke();
+
+  // Exposed internal circuits
+  gameAreaCtx.strokeStyle = "#49d7ff";
+  gameAreaCtx.shadowColor = "#49d7ff";
+  gameAreaCtx.shadowBlur = 8;
+  gameAreaCtx.lineWidth = 3;
+  [-58, -18, 22].forEach((offset, index) => {
+    gameAreaCtx.beginPath();
+    gameAreaCtx.moveTo(-102 + index * 8, 20 + index * 5);
+    gameAreaCtx.lineTo(offset, 20 + index * 5);
+    gameAreaCtx.lineTo(offset + 18, 42 + index * 5);
+    gameAreaCtx.lineTo(offset + 58, 42 + index * 5);
+    gameAreaCtx.stroke();
+  });
+  gameAreaCtx.shadowBlur = 0;
+
+  // Loose broken circuit boards
+  gameAreaCtx.fillStyle = "#263d61";
+  gameAreaCtx.strokeStyle = "#ad66ff";
+  gameAreaCtx.lineWidth = 2;
+  gameAreaCtx.save();
+  gameAreaCtx.translate(-92, 61);
+  gameAreaCtx.rotate(-0.22);
+  gameAreaCtx.beginPath();
+  gameAreaCtx.moveTo(0, 0);
+  gameAreaCtx.lineTo(66, 8);
+  gameAreaCtx.lineTo(58, 46);
+  gameAreaCtx.lineTo(-8, 38);
+  gameAreaCtx.closePath();
+  gameAreaCtx.fill();
+  gameAreaCtx.stroke();
+  gameAreaCtx.restore();
+
+  // Warning indicators
+  const warningColors = ["#ff4d6d", "#ffad66", "#ad66ff"];
+  warningColors.forEach((color, index) => {
+    gameAreaCtx.fillStyle = color;
+    gameAreaCtx.shadowColor = color;
+    gameAreaCtx.shadowBlur = 16;
+    gameAreaCtx.beginPath();
+    gameAreaCtx.arc(-70 + index * 26, 112, 7, 0, Math.PI * 2);
+    gameAreaCtx.fill();
+  });
+  gameAreaCtx.shadowBlur = 0;
+
+  // Damaged status label
+  gameAreaCtx.fillStyle = "#ff4d6d";
+  gameAreaCtx.font = "700 13px Consolas, monospace";
+  gameAreaCtx.textAlign = "center";
+  gameAreaCtx.fillText("CORE DAMAGE DETECTED", 42, 116);
+
+  // Base and support feet
+  gameAreaCtx.fillStyle = "#17294a";
+  gameAreaCtx.strokeStyle = "#49d7ff";
+  gameAreaCtx.lineWidth = 3;
+  gameAreaCtx.beginPath();
+  gameAreaCtx.roundRect(-118, 146, 68, 24, 5);
+  gameAreaCtx.roundRect(50, 146, 68, 24, 5);
+  gameAreaCtx.fill();
+  gameAreaCtx.stroke();
+
+  gameAreaCtx.restore();
 }
 
 function drawTechnician(x, y) {
