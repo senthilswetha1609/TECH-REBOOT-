@@ -100,6 +100,147 @@ function drawGameArea() {
   gameAreaCtx.lineTo(width * 0.62, height * 0.62);
   gameAreaCtx.stroke();
   gameAreaCtx.shadowBlur = 0;
+
+  drawTechnician(width * 0.18, height * 0.66);
+}
+
+function drawTechnician(x, y) {
+  const scale = 1.12;
+  gameAreaCtx.save();
+  gameAreaCtx.translate(x, y);
+  gameAreaCtx.scale(scale, scale);
+
+  gameAreaCtx.fillStyle = "rgba(73, 215, 255, 0.12)";
+  gameAreaCtx.shadowColor = "#49d7ff";
+  gameAreaCtx.shadowBlur = 26;
+  gameAreaCtx.beginPath();
+  gameAreaCtx.ellipse(0, 84, 52, 13, 0, 0, Math.PI * 2);
+  gameAreaCtx.fill();
+  gameAreaCtx.shadowBlur = 0;
+
+  // Boots
+  gameAreaCtx.fillStyle = "#17294a";
+  gameAreaCtx.strokeStyle = "#49d7ff";
+  gameAreaCtx.lineWidth = 3;
+  gameAreaCtx.beginPath();
+  gameAreaCtx.roundRect(-34, 52, 27, 31, 8);
+  gameAreaCtx.roundRect(7, 52, 27, 31, 8);
+  gameAreaCtx.fill();
+  gameAreaCtx.stroke();
+
+  // Legs
+  gameAreaCtx.fillStyle = "#263d61";
+  gameAreaCtx.beginPath();
+  gameAreaCtx.roundRect(-29, 12, 23, 49, 8);
+  gameAreaCtx.roundRect(6, 12, 23, 49, 8);
+  gameAreaCtx.fill();
+  gameAreaCtx.stroke();
+
+  // Torso and chest armor
+  const torsoGradient = gameAreaCtx.createLinearGradient(-43, -38, 43, 35);
+  torsoGradient.addColorStop(0, "#385477");
+  torsoGradient.addColorStop(0.5, "#1b3154");
+  torsoGradient.addColorStop(1, "#263d61");
+  gameAreaCtx.fillStyle = torsoGradient;
+  gameAreaCtx.beginPath();
+  gameAreaCtx.moveTo(-38, -27);
+  gameAreaCtx.lineTo(38, -27);
+  gameAreaCtx.lineTo(47, 22);
+  gameAreaCtx.quadraticCurveTo(0, 38, -47, 22);
+  gameAreaCtx.closePath();
+  gameAreaCtx.fill();
+  gameAreaCtx.stroke();
+
+  gameAreaCtx.fillStyle = "#071426";
+  gameAreaCtx.strokeStyle = "#49d7ff";
+  gameAreaCtx.shadowColor = "#49d7ff";
+  gameAreaCtx.shadowBlur = 12;
+  gameAreaCtx.beginPath();
+  gameAreaCtx.roundRect(-18, -17, 36, 26, 5);
+  gameAreaCtx.fill();
+  gameAreaCtx.stroke();
+  gameAreaCtx.fillStyle = "#49d7ff";
+  gameAreaCtx.beginPath();
+  gameAreaCtx.arc(0, -4, 5, 0, Math.PI * 2);
+  gameAreaCtx.fill();
+  gameAreaCtx.shadowBlur = 0;
+
+  // Arms
+  gameAreaCtx.fillStyle = "#263d61";
+  gameAreaCtx.strokeStyle = "#49d7ff";
+  gameAreaCtx.lineWidth = 3;
+  gameAreaCtx.beginPath();
+  gameAreaCtx.roundRect(-65, -20, 20, 58, 9);
+  gameAreaCtx.roundRect(45, -20, 20, 58, 9);
+  gameAreaCtx.fill();
+  gameAreaCtx.stroke();
+
+  // Repair tool in right hand
+  gameAreaCtx.strokeStyle = "#65f5a6";
+  gameAreaCtx.shadowColor = "#65f5a6";
+  gameAreaCtx.shadowBlur = 10;
+  gameAreaCtx.lineWidth = 5;
+  gameAreaCtx.beginPath();
+  gameAreaCtx.moveTo(55, 31);
+  gameAreaCtx.lineTo(55, 63);
+  gameAreaCtx.stroke();
+  gameAreaCtx.fillStyle = "#65f5a6";
+  gameAreaCtx.beginPath();
+  gameAreaCtx.arc(55, 66, 5, 0, Math.PI * 2);
+  gameAreaCtx.fill();
+  gameAreaCtx.shadowBlur = 0;
+
+  // Neck
+  gameAreaCtx.fillStyle = "#17294a";
+  gameAreaCtx.fillRect(-13, -50, 26, 25);
+
+  // Helmet
+  const helmetGradient = gameAreaCtx.createLinearGradient(-40, -92, 40, -49);
+  helmetGradient.addColorStop(0, "#526d91");
+  helmetGradient.addColorStop(0.52, "#263d61");
+  helmetGradient.addColorStop(1, "#17294a");
+  gameAreaCtx.fillStyle = helmetGradient;
+  gameAreaCtx.strokeStyle = "#49d7ff";
+  gameAreaCtx.lineWidth = 3;
+  gameAreaCtx.beginPath();
+  gameAreaCtx.roundRect(-40, -94, 80, 54, 18);
+  gameAreaCtx.fill();
+  gameAreaCtx.stroke();
+
+  // Face visor
+  gameAreaCtx.fillStyle = "#071426";
+  gameAreaCtx.shadowColor = "#49d7ff";
+  gameAreaCtx.shadowBlur = 14;
+  gameAreaCtx.beginPath();
+  gameAreaCtx.roundRect(-31, -82, 62, 22, 8);
+  gameAreaCtx.fill();
+  gameAreaCtx.stroke();
+  gameAreaCtx.shadowBlur = 0;
+
+  gameAreaCtx.fillStyle = "#49d7ff";
+  gameAreaCtx.beginPath();
+  gameAreaCtx.roundRect(-20, -74, 40, 5, 3);
+  gameAreaCtx.fill();
+  gameAreaCtx.fillStyle = "#a855f7";
+  gameAreaCtx.beginPath();
+  gameAreaCtx.arc(-23, -71.5, 3, 0, Math.PI * 2);
+  gameAreaCtx.arc(23, -71.5, 3, 0, Math.PI * 2);
+  gameAreaCtx.fill();
+
+  // Antenna
+  gameAreaCtx.strokeStyle = "#49d7ff";
+  gameAreaCtx.lineWidth = 3;
+  gameAreaCtx.beginPath();
+  gameAreaCtx.moveTo(0, -94);
+  gameAreaCtx.lineTo(0, -112);
+  gameAreaCtx.stroke();
+  gameAreaCtx.fillStyle = "#49d7ff";
+  gameAreaCtx.shadowColor = "#49d7ff";
+  gameAreaCtx.shadowBlur = 12;
+  gameAreaCtx.beginPath();
+  gameAreaCtx.arc(0, -115, 5, 0, Math.PI * 2);
+  gameAreaCtx.fill();
+  gameAreaCtx.restore();
 }
 
 function makeLevel(index) {
