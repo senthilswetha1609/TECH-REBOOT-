@@ -306,7 +306,72 @@ function drawDamagedMachine(x, y) {
   gameAreaCtx.fill();
   gameAreaCtx.stroke();
 
+  drawDamagedConnectionModules();
   gameAreaCtx.restore();
+}
+
+function drawDamagedConnectionModules() {
+  const modules = [
+    { x: -172, y: 18, color: "#49d7ff", label: "PWR", wireY: 4 },
+    { x: 172, y: 38, color: "#ad66ff", label: "DATA", wireY: -18 },
+    { x: -154, y: 102, color: "#ffad66", label: "CTRL", wireY: 12 },
+    { x: 160, y: 118, color: "#65f5a6", label: "SENS", wireY: -24 }
+  ];
+
+  modules.forEach((module, index) => {
+    gameAreaCtx.save();
+    gameAreaCtx.translate(module.x, module.y);
+
+    // External connection module
+    gameAreaCtx.fillStyle = "#0b1830";
+    gameAreaCtx.strokeStyle = module.color;
+    gameAreaCtx.lineWidth = 3;
+    gameAreaCtx.shadowColor = module.color;
+    gameAreaCtx.shadowBlur = 14;
+    gameAreaCtx.beginPath();
+    gameAreaCtx.roundRect(-18, -18, 36, 36, 7);
+    gameAreaCtx.fill();
+    gameAreaCtx.stroke();
+
+    gameAreaCtx.fillStyle = module.color;
+    gameAreaCtx.beginPath();
+    gameAreaCtx.arc(0, 0, 7, 0, Math.PI * 2);
+    gameAreaCtx.fill();
+
+    gameAreaCtx.shadowBlur = 0;
+    gameAreaCtx.fillStyle = module.color;
+    gameAreaCtx.font = "700 9px Consolas, monospace";
+    gameAreaCtx.textAlign = "center";
+    gameAreaCtx.fillText(module.label, 0, 31);
+
+    // Disconnected wire with a glowing severed tip
+    gameAreaCtx.strokeStyle = module.color;
+    gameAreaCtx.lineWidth = 4;
+    gameAreaCtx.shadowColor = module.color;
+    gameAreaCtx.shadowBlur = 9;
+    gameAreaCtx.beginPath();
+    if (module.x < 0) {
+      gameAreaCtx.moveTo(-18, module.wireY);
+      gameAreaCtx.bezierCurveTo(-42, module.wireY - 18, -64, module.wireY + 14, -83, module.wireY - 3);
+    } else {
+      gameAreaCtx.moveTo(18, module.wireY);
+      gameAreaCtx.bezierCurveTo(43, module.wireY - 18, 65, module.wireY + 14, 84, module.wireY - 3);
+    }
+    gameAreaCtx.stroke();
+
+    gameAreaCtx.fillStyle = "#071020";
+    gameAreaCtx.strokeStyle = module.color;
+    gameAreaCtx.beginPath();
+    gameAreaCtx.arc(module.x < 0 ? -83 : 84, module.wireY - 3, 8, 0, Math.PI * 2);
+    gameAreaCtx.fill();
+    gameAreaCtx.stroke();
+
+    gameAreaCtx.fillStyle = module.color;
+    gameAreaCtx.beginPath();
+    gameAreaCtx.arc(module.x < 0 ? -83 : 84, module.wireY - 3, 3, 0, Math.PI * 2);
+    gameAreaCtx.fill();
+    gameAreaCtx.restore();
+  });
 }
 
 function drawTechnician(x, y) {
