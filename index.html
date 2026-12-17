@@ -1,0 +1,54 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>TECH REBOOT</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <main class="app">
+    <section id="start-screen" class="screen start-screen" aria-labelledby="game-title">
+      <div class="glow-ring" aria-hidden="true"></div>
+      <p class="eyebrow">ROBOT REPAIR DIVISION</p>
+      <h1 id="game-title">TECH <span>REBOOT</span></h1>
+      <p class="subtitle">Reconnect the damaged machine core across 5 repair levels.</p>
+      <button id="start-button" class="primary-button" type="button">Start Game</button>
+      <p class="controls-tip">Drag a wire from a glowing component to its matching port.</p>
+    </section>
+
+    <section id="game-screen" class="screen game-screen hidden" aria-label="Game">
+      <header class="game-header">
+        <div>
+          <p class="eyebrow">SYSTEM REPAIR</p>
+          <h2 id="level-title">Level 1</h2>
+        </div>
+        <div class="progress" aria-label="Level progress">
+          <span id="progress-text">1 / 5</span>
+          <div class="progress-track"><div id="progress-bar"></div></div>
+        </div>
+      </header>
+
+      <div class="canvas-wrap">
+        <canvas id="game-canvas" width="960" height="540">
+          Your browser does not support HTML5 canvas.
+        </canvas>
+      </div>
+
+      <div class="game-footer">
+        <p id="status-text" role="status">Connect matching components to restore the machine.</p>
+        <button id="restart-button" class="secondary-button" type="button">Restart Level</button>
+      </div>
+    </section>
+
+    <section id="complete-screen" class="screen start-screen hidden" aria-labelledby="complete-title">
+      <p class="eyebrow">MISSION COMPLETE</p>
+      <h1 id="complete-title" class="complete-title">Machine Restored!</h1>
+      <p class="subtitle">All 5 repair levels are complete. The TECH REBOOT system is online.</p>
+      <button id="play-again-button" class="primary-button" type="button">Play Again</button>
+    </section>
+  </main>
+
+  <script src="game.js"></script>
+</body>
+</html>
