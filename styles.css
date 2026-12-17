@@ -52,6 +52,251 @@ body {
   padding: 48px 24px;
 }
 
+#start-screen {
+  isolation: isolate;
+  border-color: rgba(73, 215, 255, 0.32);
+  border-radius: 18px;
+  background:
+    linear-gradient(rgba(73, 215, 255, 0.035) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(73, 215, 255, 0.035) 1px, transparent 1px),
+    radial-gradient(circle at 50% 48%, rgba(37, 148, 182, 0.18), transparent 27%),
+    linear-gradient(145deg, rgba(5, 13, 27, 0.96), rgba(8, 25, 43, 0.96));
+  background-size: 42px 42px, 42px 42px, auto, auto;
+  box-shadow:
+    inset 0 0 90px rgba(0, 0, 0, 0.6),
+    0 28px 90px rgba(0, 0, 0, 0.48),
+    0 0 35px rgba(73, 215, 255, 0.08);
+}
+
+#start-screen::before,
+#start-screen::after {
+  content: "";
+  position: absolute;
+  z-index: 2;
+  width: 88px;
+  height: 88px;
+  pointer-events: none;
+  border-color: rgba(73, 215, 255, 0.55);
+}
+
+#start-screen::before {
+  top: 18px;
+  left: 18px;
+  border-top: 2px solid;
+  border-left: 2px solid;
+}
+
+#start-screen::after {
+  right: 18px;
+  bottom: 18px;
+  border-right: 2px solid;
+  border-bottom: 2px solid;
+}
+
+.circuit-background {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  opacity: 0.82;
+  overflow: hidden;
+  pointer-events: none;
+}
+
+.circuit {
+  position: absolute;
+  display: block;
+  height: 1px;
+  background: linear-gradient(90deg, transparent, rgba(73, 215, 255, 0.7), transparent);
+  box-shadow: 0 0 8px rgba(73, 215, 255, 0.5);
+}
+
+.circuit::before,
+.circuit::after {
+  content: "";
+  position: absolute;
+  width: 1px;
+  height: 80px;
+  background: linear-gradient(rgba(73, 215, 255, 0.55), transparent);
+}
+
+.circuit-one {
+  left: 5%;
+  top: 27%;
+  width: 29%;
+  transform: rotate(18deg);
+}
+
+.circuit-one::before { left: 20%; top: -80px; transform: rotate(-18deg); }
+.circuit-one::after { right: 16%; top: 0; transform: rotate(-18deg); }
+
+.circuit-two {
+  right: 4%;
+  top: 68%;
+  width: 31%;
+  transform: rotate(-16deg);
+}
+
+.circuit-two::before { left: 24%; bottom: 0; transform: rotate(16deg); }
+.circuit-two::after { right: 12%; bottom: -80px; transform: rotate(16deg); }
+
+.circuit-three {
+  left: 50%;
+  top: 12%;
+  width: 20%;
+  transform: translateX(-50%) rotate(90deg);
+  opacity: 0.45;
+}
+
+.circuit-node {
+  position: absolute;
+  width: 8px;
+  height: 8px;
+  border: 1px solid var(--cyan);
+  border-radius: 50%;
+  background: #07111f;
+  box-shadow: 0 0 12px var(--cyan);
+}
+
+.node-one { left: 12%; top: 22%; }
+.node-two { right: 18%; top: 27%; }
+.node-three { left: 20%; bottom: 22%; }
+.node-four { right: 10%; bottom: 19%; }
+
+.menu-orb {
+  position: absolute;
+  z-index: -1;
+  width: 390px;
+  height: 390px;
+  border: 1px solid rgba(73, 215, 255, 0.13);
+  border-radius: 50%;
+  box-shadow:
+    inset 0 0 70px rgba(73, 215, 255, 0.04),
+    0 0 90px rgba(73, 215, 255, 0.07);
+  pointer-events: none;
+}
+
+.menu-orb::before,
+.menu-orb::after {
+  content: "";
+  position: absolute;
+  border-radius: 50%;
+  inset: 30px;
+  border: 1px dashed rgba(73, 215, 255, 0.11);
+}
+
+.menu-orb::after { inset: 72px; border-style: solid; }
+
+.menu-content {
+  position: relative;
+  z-index: 3;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  width: 100%;
+}
+
+.system-badge {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 24px;
+  color: #78cfe5;
+  font-family: Consolas, "Courier New", monospace;
+  font-size: 0.68rem;
+  letter-spacing: 0.28em;
+}
+
+.system-badge span {
+  width: 38px;
+  height: 1px;
+  background: linear-gradient(90deg, transparent, var(--cyan));
+}
+
+.system-badge span:last-child {
+  background: linear-gradient(90deg, var(--cyan), transparent);
+}
+
+#start-screen .eyebrow {
+  margin-bottom: 14px;
+  color: #a2b8cc;
+  letter-spacing: 0.48em;
+}
+
+#start-screen h1 {
+  font-family: Impact, "Arial Black", "Segoe UI", sans-serif;
+  font-size: clamp(4rem, 10vw, 8.2rem);
+  font-weight: 900;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  text-shadow: 0 0 12px rgba(73, 215, 255, 0.22), 0 8px 35px rgba(0, 0, 0, 0.8);
+}
+
+#start-screen h1 span {
+  color: transparent;
+  -webkit-text-stroke: 2px var(--cyan);
+  text-shadow: 0 0 24px rgba(73, 215, 255, 0.38);
+}
+
+#start-screen .subtitle {
+  margin: 24px 20px 30px;
+  color: #91a9bf;
+  letter-spacing: 0.02em;
+}
+
+#start-button {
+  position: relative;
+  min-width: 230px;
+  overflow: hidden;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 24px;
+  padding: 17px 26px;
+  border: 1px solid #85e8ff;
+  border-radius: 2px;
+  background: linear-gradient(100deg, rgba(73, 215, 255, 0.92), rgba(113, 246, 220, 0.92));
+  clip-path: polygon(10px 0, 100% 0, 100% calc(100% - 10px), calc(100% - 10px) 100%, 0 100%, 0 10px);
+  color: #041827;
+  box-shadow: 0 0 24px rgba(73, 215, 255, 0.24);
+  text-transform: uppercase;
+  letter-spacing: 0.16em;
+}
+
+#start-button::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  left: -60%;
+  width: 45%;
+  height: 100%;
+  background: rgba(255, 255, 255, 0.55);
+  transform: skewX(-25deg);
+  transition: left 450ms ease;
+}
+
+#start-button b {
+  font-size: 1.65rem;
+  line-height: 0;
+  transition: transform 180ms ease;
+}
+
+#start-button:hover {
+  transform: translateY(-3px);
+  box-shadow: 0 0 18px rgba(73, 215, 255, 0.72), 0 14px 38px rgba(73, 215, 255, 0.25);
+}
+
+#start-button:hover::before { left: 125%; }
+#start-button:hover b { transform: translateX(5px); }
+#start-button:active { transform: translateY(0); }
+
+#start-screen .controls-tip {
+  margin-top: 26px;
+  color: #58758e;
+  font-family: Consolas, "Courier New", monospace;
+  font-size: 0.69rem;
+  letter-spacing: 0.18em;
+}
+
 .eyebrow {
   margin: 0 0 10px;
   color: var(--cyan);
@@ -147,6 +392,11 @@ canvas { display: block; width: 100%; height: auto; touch-action: none; cursor: 
 @media (max-width: 650px) {
   .app { padding: 10px; align-content: start; }
   .start-screen { min-height: calc(100vh - 20px); }
+  #start-screen h1 { font-size: clamp(3.1rem, 17vw, 5.2rem); }
+  #start-screen h1 span { -webkit-text-stroke-width: 1px; }
+  .menu-orb { width: 280px; height: 280px; }
+  #start-screen .eyebrow { letter-spacing: 0.28em; }
+  #start-screen::before, #start-screen::after { width: 55px; height: 55px; }
   .game-header { align-items: end; }
   .progress { width: 120px; }
   .game-footer { align-items: flex-start; }

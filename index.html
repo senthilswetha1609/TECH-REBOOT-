@@ -9,12 +9,27 @@
 <body>
   <main class="app">
     <section id="start-screen" class="screen start-screen" aria-labelledby="game-title">
-      <div class="glow-ring" aria-hidden="true"></div>
-      <p class="eyebrow">ROBOT REPAIR DIVISION</p>
-      <h1 id="game-title">TECH <span>REBOOT</span></h1>
-      <p class="subtitle">Reconnect the damaged machine core across 5 repair levels.</p>
-      <button id="start-button" class="primary-button" type="button">Start Game</button>
-      <p class="controls-tip">Drag a wire from a glowing component to its matching port.</p>
+      <div class="circuit-background" aria-hidden="true">
+        <span class="circuit circuit-one"></span>
+        <span class="circuit circuit-two"></span>
+        <span class="circuit circuit-three"></span>
+        <span class="circuit-node node-one"></span>
+        <span class="circuit-node node-two"></span>
+        <span class="circuit-node node-three"></span>
+        <span class="circuit-node node-four"></span>
+      </div>
+      <div class="menu-orb" aria-hidden="true"></div>
+      <div class="menu-content">
+        <div class="system-badge"><span></span> SYSTEM READY <span></span></div>
+        <p class="eyebrow">ROBOT REPAIR DIVISION</p>
+        <h1 id="game-title">TECH <span>REBOOT</span></h1>
+        <p class="subtitle">Reconnect the damaged machine core across 5 repair levels.</p>
+        <button id="start-button" class="primary-button" type="button">
+          <span>Start Game</span>
+          <b aria-hidden="true">›</b>
+        </button>
+        <p class="controls-tip">5 SYSTEMS // 5 REPAIR MISSIONS</p>
+      </div>
     </section>
 
     <section id="game-screen" class="screen game-screen hidden" aria-label="Game">
