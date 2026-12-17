@@ -41,6 +41,21 @@ const pressedKeys = new Set();
 const technicianBounds = { left: 76, right: 1204, top: 132, bottom: 625 };
 let gameAreaAnimationFrame = null;
 let lastGameAreaTime = null;
+const repairModules = [
+  { id: "PWR", x: -172, y: 18, color: "#49d7ff", wireY: 4 },
+  { id: "DATA", x: 172, y: 38, color: "#ad66ff", label: "DATA", wireY: -18 },
+  { id: "CTRL", x: -154, y: 102, color: "#ffad66", wireY: 12 },
+  { id: "SENS", x: 160, y: 118, color: "#65f5a6", wireY: -24 }
+];
+const repairPorts = [
+  { id: "PWR", x: -54, y: 76 },
+  { id: "DATA", x: 54, y: 76 },
+  { id: "CTRL", x: -54, y: 116 },
+  { id: "SENS", x: 54, y: 116 }
+];
+const repairedConnections = new Set();
+let selectedRepair = null;
+let repairStatus = "SELECT PWR CONNECTION";
 
 window.addEventListener("keydown", event => {
   const key = event.key.toLowerCase();
@@ -306,21 +321,72 @@ function drawDamagedMachine(x, y) {
   gameAreaCtx.fill();
   gameAreaCtx.stroke();
 
+  drawRepairPorts();
   drawDamagedConnectionModules();
+  drawRepairStatus();
   gameAreaCtx.restore();
 }
 
-function drawDamagedConnectionModules() {
-  const modules = [
-    { x: -172, y: 18, color: "#49d7ff", label: "PWR", wireY: 4 },
-    { x: 172, y: 38, color: "#ad66ff", label: "DATA", wireY: -18 },
-    { x: -154, y: 102, color: "#ffad66", label: "CTRL", wireY: 12 },
-    { x: 160, y: 118, color: "#65f5a6", label: "SENS", wireY: -24 }
-  ];
+function drawRepairPorts() {
+  repairPorts.forEach(port => {
+    const module = repairModules.find(item => item.id === port.id);
+    const repaired = repairedConnections.has(port.id);
+    if (repaired) {
+      gameAreaCtx.strokeStyle = "#65f5a6";
+      gameAreaCtx.lineWidth = 5;
+      gameAreaCtx.shadowColor = "#65f5a6";
+      gameAreaCtx.shadowBlur = 18;
+      gameAreaCtx.beginPath();
+      gameAreaCtx.moveTo(port.x, port.y);
+      gameAreaCtx.bezierCurveTo(module.x * 0.35, port.y, module.x * 0.7, module.y, module.x, module.y);
+      gameAreaCtx.stroke();
+      gameAreaCtx.shadowBlur = 0;
+    }
+    gameAreaCtx.fillStyle = repaired ? module.color : "#071020";
+    gameAreaCtx.strokeStyle = module.color;
+    gameAreaCtx.lineWidth = 3;
+    gameAreaCtx.shadowColor = module.color;
+    gameAreaCtx.shadowBlur = repaired ? 22 : 10;
+    gameAreaCtx.beginPath();
+    gameAreaCtx.arc(port.x, port.y, repaired ? 10 : 8, 0, Math.PI * 2);
+    gameAreaCtx.fill();
+    gameAreaCtx.stroke();
+    gameAreaCtx.shadowBlur = 0;
+    gameAreaCtx.fillStyle = module.color;
+    gameAreaCtx.font = "700 9px Consolas, monospace";
+    gameAreaCtx.textAlign = "center";
+    gameAreaCtx.fillText(port.id, port.x, port.y + 24);
 
-  modules.forEach((module, index) => {
+    if (repaired) {
+      gameAreaCtx.strokeStyle = "#ffffff";
+      gameAreaCtx.lineWidth = 2;
+      gameAreaCtx.beginPath();
+      gameAreaCtx.moveTo(port.x - 4, port.y);
+      gameAreaCtx.lineTo(port.x - 1, port.y + 4);
+      gameAreaCtx.lineTo(port.x + 6, port.y - 5);
+      gameAreaCtx.stroke();
+    }
+  });
+}
+
+function drawRepairStatus() {
+  gameAreaCtx.fillStyle = "rgba(5, 11, 24, 0.82)";
+  gameAreaCtx.fillRect(-135, -172, 270, 24);
+  gameAreaCtx.strokeStyle = "rgba(73, 215, 255, 0.28)";
+  gameAreaCtx.lineWidth = 1;
+  gameAreaCtx.strokeRect(-135, -172, 270, 24);
+  gameAreaCtx.fillStyle = repairedConnections.size === repairModules.length ? "#65f5a6" : "#49d7ff";
+  gameAreaCtx.font = "700 10px Consolas, monospace";
+  gameAreaCtx.textAlign = "center";
+  gameAreaCtx.fillText(repairStatus, 0, -156);
+}
+
+function drawDamagedConnectionModules() {
+  repairModules.forEach((module, index) => {
     gameAreaCtx.save();
     gameAreaCtx.translate(module.x, module.y);
+    const repaired = repairedConnections.has(module.id);
+    const selected = selectedRepair === module.id;
 
     // External connection module
     gameAreaCtx.fillStyle = "#0b1830";
@@ -333,7 +399,17 @@ function drawDamagedConnectionModules() {
     gameAreaCtx.fill();
     gameAreaCtx.stroke();
 
-    gameAreaCtx.fillStyle = module.color;
+    if (selected) {
+      gameAreaCtx.strokeStyle = "#ffffff";
+      gameAreaCtx.lineWidth = 2;
+      gameAreaCtx.setLineDash([5, 4]);
+      gameAreaCtx.beginPath();
+      gameAreaCtx.arc(0, 0, 25, 0, Math.PI * 2);
+      gameAreaCtx.stroke();
+      gameAreaCtx.setLineDash([]);
+    }
+
+    gameAreaCtx.fillStyle = repaired ? "#65f5a6" : module.color;
     gameAreaCtx.beginPath();
     gameAreaCtx.arc(0, 0, 7, 0, Math.PI * 2);
     gameAreaCtx.fill();
@@ -342,10 +418,10 @@ function drawDamagedConnectionModules() {
     gameAreaCtx.fillStyle = module.color;
     gameAreaCtx.font = "700 9px Consolas, monospace";
     gameAreaCtx.textAlign = "center";
-    gameAreaCtx.fillText(module.label, 0, 31);
+    gameAreaCtx.fillText(module.id, 0, 31);
 
     // Disconnected wire with a glowing severed tip
-    gameAreaCtx.strokeStyle = module.color;
+    gameAreaCtx.strokeStyle = repaired ? "#65f5a6" : module.color;
     gameAreaCtx.lineWidth = 4;
     gameAreaCtx.shadowColor = module.color;
     gameAreaCtx.shadowBlur = 9;
@@ -366,7 +442,7 @@ function drawDamagedConnectionModules() {
     gameAreaCtx.fill();
     gameAreaCtx.stroke();
 
-    gameAreaCtx.fillStyle = module.color;
+    gameAreaCtx.fillStyle = repaired ? "#65f5a6" : module.color;
     gameAreaCtx.beginPath();
     gameAreaCtx.arc(module.x < 0 ? -83 : 84, module.wireY - 3, 3, 0, Math.PI * 2);
     gameAreaCtx.fill();
@@ -512,6 +588,63 @@ function drawTechnician(x, y) {
   gameAreaCtx.fill();
   gameAreaCtx.restore();
 }
+
+function canvasToGameArea(event) {
+  const rect = gameAreaCanvas.getBoundingClientRect();
+  return {
+    x: (event.clientX - rect.left) * (gameAreaCanvas.width / rect.width),
+    y: (event.clientY - rect.top) * (gameAreaCanvas.height / rect.height)
+  };
+}
+
+gameAreaCanvas.addEventListener("pointerdown", event => {
+  if (screens.welcome.classList.contains("hidden")) return;
+  const point = canvasToGameArea(event);
+  const machineX = gameAreaCanvas.width * 0.68;
+  const machineY = gameAreaCanvas.height * 0.58;
+  const localPoint = { x: point.x - machineX, y: point.y - machineY };
+
+  const clickedModule = repairModules.find(module => {
+    return !repairedConnections.has(module.id) &&
+      Math.hypot(localPoint.x - module.x, localPoint.y - module.y) <= 27;
+  });
+
+  if (clickedModule) {
+    if (repairModules.indexOf(clickedModule) === repairedConnections.size) {
+      selectedRepair = clickedModule.id;
+      repairStatus = `${clickedModule.id} SELECTED — CHOOSE MATCHING PORT`;
+    } else {
+      repairStatus = `CONNECT ${repairModules[repairedConnections.size].id} NEXT`;
+    }
+    drawGameArea();
+    return;
+  }
+
+  if (selectedRepair) {
+    const clickedPort = repairPorts.find(port =>
+      Math.hypot(localPoint.x - port.x, localPoint.y - port.y) <= 20
+    );
+    if (clickedPort) {
+      if (clickedPort.id === selectedRepair) {
+        const expected = repairModules[repairedConnections.size];
+        if (selectedRepair === expected.id) {
+          repairedConnections.add(selectedRepair);
+          repairStatus = repairedConnections.size === repairModules.length
+            ? "FIRST MACHINE REPAIRS COMPLETE"
+            : `${selectedRepair} REPAIRED — SELECT ${repairModules[repairedConnections.size].id}`;
+          selectedRepair = null;
+        } else {
+          repairStatus = `CONNECT ${expected.id} NEXT`;
+          selectedRepair = null;
+        }
+      } else {
+        repairStatus = `WRONG PORT — ${selectedRepair} DOES NOT MATCH`;
+        selectedRepair = null;
+      }
+      drawGameArea();
+    }
+  }
+});
 
 function makeLevel(index) {
   const level = levels[index];
