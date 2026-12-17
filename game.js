@@ -32,6 +32,10 @@ let nodes = [];
 let wires = [];
 let activeWire = null;
 let completed = false;
+const technician = {
+  x: gameAreaCanvas ? gameAreaCanvas.width * 0.18 : 230,
+  y: gameAreaCanvas ? gameAreaCanvas.height * 0.66 : 475
+};
 
 function showScreen(name) {
   Object.entries(screens).forEach(([key, screen]) => {
@@ -39,7 +43,9 @@ function showScreen(name) {
       screen.classList.remove("hidden");
       screen.classList.remove("screen-leaving");
       requestAnimationFrame(() => screen.classList.add("screen-active"));
-      if (key === "welcome") drawGameArea();
+      if (key === "welcome") {
+        drawGameArea();
+      }
     } else if (!screen.classList.contains("hidden")) {
       screen.classList.remove("screen-active");
       screen.classList.add("screen-leaving");
@@ -101,7 +107,7 @@ function drawGameArea() {
   gameAreaCtx.stroke();
   gameAreaCtx.shadowBlur = 0;
 
-  drawTechnician(width * 0.18, height * 0.66);
+  drawTechnician(technician.x, technician.y);
 }
 
 function drawTechnician(x, y) {
