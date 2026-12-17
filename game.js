@@ -2,6 +2,8 @@
 
 const canvas = document.getElementById("game-canvas");
 const ctx = canvas.getContext("2d");
+const gameAreaCanvas = document.getElementById("game-area-canvas");
+const gameAreaCtx = gameAreaCanvas.getContext("2d");
 
 const screens = {
   start: document.getElementById("start-screen"),
@@ -37,6 +39,7 @@ function showScreen(name) {
       screen.classList.remove("hidden");
       screen.classList.remove("screen-leaving");
       requestAnimationFrame(() => screen.classList.add("screen-active"));
+      if (key === "welcome") drawGameArea();
     } else if (!screen.classList.contains("hidden")) {
       screen.classList.remove("screen-active");
       screen.classList.add("screen-leaving");
@@ -46,6 +49,57 @@ function showScreen(name) {
       }, 360);
     }
   });
+}
+
+function drawGameArea() {
+  const width = gameAreaCanvas.width;
+  const height = gameAreaCanvas.height;
+
+  gameAreaCtx.clearRect(0, 0, width, height);
+  gameAreaCtx.fillStyle = "#050b18";
+  gameAreaCtx.fillRect(0, 0, width, height);
+
+  const glow = gameAreaCtx.createRadialGradient(width * 0.5, height * 0.48, 20, width * 0.5, height * 0.48, width * 0.48);
+  glow.addColorStop(0, "rgba(73, 215, 255, 0.10)");
+  glow.addColorStop(0.52, "rgba(126, 73, 255, 0.045)");
+  glow.addColorStop(1, "rgba(5, 11, 24, 0)");
+  gameAreaCtx.fillStyle = glow;
+  gameAreaCtx.fillRect(0, 0, width, height);
+
+  gameAreaCtx.strokeStyle = "rgba(73, 215, 255, 0.09)";
+  gameAreaCtx.lineWidth = 1;
+  for (let x = 0; x < width; x += 48) {
+    gameAreaCtx.beginPath();
+    gameAreaCtx.moveTo(x, 0);
+    gameAreaCtx.lineTo(x, height);
+    gameAreaCtx.stroke();
+  }
+  for (let y = 0; y < height; y += 48) {
+    gameAreaCtx.beginPath();
+    gameAreaCtx.moveTo(0, y);
+    gameAreaCtx.lineTo(width, y);
+    gameAreaCtx.stroke();
+  }
+
+  gameAreaCtx.strokeStyle = "rgba(73, 215, 255, 0.22)";
+  gameAreaCtx.shadowColor = "#49d7ff";
+  gameAreaCtx.shadowBlur = 8;
+  gameAreaCtx.beginPath();
+  gameAreaCtx.moveTo(0, height * 0.22);
+  gameAreaCtx.lineTo(width * 0.18, height * 0.22);
+  gameAreaCtx.lineTo(width * 0.24, height * 0.32);
+  gameAreaCtx.lineTo(width * 0.38, height * 0.32);
+  gameAreaCtx.stroke();
+
+  gameAreaCtx.strokeStyle = "rgba(173, 102, 255, 0.24)";
+  gameAreaCtx.shadowColor = "#ad66ff";
+  gameAreaCtx.beginPath();
+  gameAreaCtx.moveTo(width, height * 0.72);
+  gameAreaCtx.lineTo(width * 0.82, height * 0.72);
+  gameAreaCtx.lineTo(width * 0.76, height * 0.62);
+  gameAreaCtx.lineTo(width * 0.62, height * 0.62);
+  gameAreaCtx.stroke();
+  gameAreaCtx.shadowBlur = 0;
 }
 
 function makeLevel(index) {

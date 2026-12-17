@@ -49,8 +49,9 @@ body {
   position: relative;
   min-height: 620px;
   overflow: hidden;
-  display: grid;
-  place-items: center;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
   border: 1px solid rgba(73, 215, 255, 0.32);
   border-radius: 18px;
   background:
@@ -60,46 +61,50 @@ body {
   text-align: center;
 }
 
-.welcome-grid {
-  position: absolute;
-  inset: 0;
-  background:
-    linear-gradient(rgba(73, 215, 255, 0.05) 1px, transparent 1px),
-    linear-gradient(90deg, rgba(73, 215, 255, 0.05) 1px, transparent 1px);
-  background-size: 42px 42px;
-  mask-image: radial-gradient(circle, black 15%, transparent 72%);
-  pointer-events: none;
+.game-area-screen {
+  height: min(78vh, 720px);
+  padding: 18px;
 }
 
-.welcome-content {
-  position: relative;
-  z-index: 2;
+.game-area-topline {
   display: flex;
-  flex-direction: column;
-  align-items: center;
-  padding: 48px 24px;
+  justify-content: space-between;
+  width: 100%;
+  color: #78a8bd;
+  font-family: Consolas, "Courier New", monospace;
+  font-size: 0.65rem;
+  letter-spacing: 0.16em;
+  text-align: left;
 }
 
-.welcome-kicker {
-  margin: 18px 0 12px;
-  color: #91a9bf;
-  font-size: 0.76rem;
-  letter-spacing: 0.42em;
+.game-area-topline span:last-child { color: #65f5a6; }
+
+.game-area-canvas-wrap {
+  width: 100%;
+  flex: 1;
+  height: 0;
+  min-height: 0;
+  overflow: hidden;
+  border: 1px solid rgba(73, 215, 255, 0.38);
+  border-radius: 8px;
+  background: #050b18;
+  box-shadow: 0 0 28px rgba(73, 215, 255, 0.12), inset 0 0 45px rgba(73, 215, 255, 0.055);
 }
 
-.welcome-screen h1 {
-  max-width: 900px;
-  font-family: Impact, "Arial Black", "Segoe UI", sans-serif;
-  font-size: clamp(3.2rem, 8vw, 6.8rem);
-  letter-spacing: 0.035em;
-  text-transform: uppercase;
-  text-shadow: 0 0 26px rgba(73, 215, 255, 0.22);
+#game-area-canvas {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  touch-action: none;
 }
 
-.welcome-message {
-  margin: 18px 0 32px;
-  color: var(--muted);
-  letter-spacing: 0.08em;
+.compact-back-button {
+  align-self: flex-start;
+  min-width: 0;
+  padding: 8px 13px;
+  font-size: 0.68rem;
+  letter-spacing: 0.1em;
 }
 
 .back-button {
@@ -496,6 +501,46 @@ h1 span { color: var(--cyan); }
   mask-image: linear-gradient(to bottom, transparent 8%, black 55%, transparent 94%);
 }
 
+.game-particles {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+}
+
+.game-particles span {
+  position: absolute;
+  bottom: -12px;
+  width: 3px;
+  height: 3px;
+  border-radius: 50%;
+  background: #49d7ff;
+  box-shadow: 0 0 7px 2px rgba(73, 215, 255, 0.72);
+  opacity: 0;
+  animation: game-particle-rise 18s linear infinite;
+  will-change: transform, opacity;
+}
+
+.game-particles span:nth-child(1) { left: 8%; animation-duration: 17s; animation-delay: -3s; }
+.game-particles span:nth-child(2) { left: 17%; animation-duration: 21s; animation-delay: -12s; background: #ad66ff; box-shadow: 0 0 8px 2px rgba(173, 102, 255, 0.68); }
+.game-particles span:nth-child(3) { left: 29%; animation-duration: 19s; animation-delay: -7s; }
+.game-particles span:nth-child(4) { left: 38%; animation-duration: 24s; animation-delay: -15s; background: #ad66ff; box-shadow: 0 0 8px 2px rgba(173, 102, 255, 0.68); }
+.game-particles span:nth-child(5) { left: 47%; animation-duration: 16s; animation-delay: -5s; }
+.game-particles span:nth-child(6) { left: 56%; animation-duration: 22s; animation-delay: -18s; background: #ad66ff; box-shadow: 0 0 8px 2px rgba(173, 102, 255, 0.68); }
+.game-particles span:nth-child(7) { left: 64%; animation-duration: 20s; animation-delay: -9s; }
+.game-particles span:nth-child(8) { left: 72%; animation-duration: 25s; animation-delay: -14s; background: #ad66ff; box-shadow: 0 0 8px 2px rgba(173, 102, 255, 0.68); }
+.game-particles span:nth-child(9) { left: 81%; animation-duration: 18s; animation-delay: -2s; }
+.game-particles span:nth-child(10) { left: 91%; animation-duration: 23s; animation-delay: -11s; background: #ad66ff; box-shadow: 0 0 8px 2px rgba(173, 102, 255, 0.68); }
+.game-particles span:nth-child(11) { left: 24%; animation-duration: 27s; animation-delay: -20s; }
+.game-particles span:nth-child(12) { left: 69%; animation-duration: 26s; animation-delay: -6s; background: #ad66ff; box-shadow: 0 0 8px 2px rgba(173, 102, 255, 0.68); }
+
+@keyframes game-particle-rise {
+  0% { opacity: 0; transform: translate3d(0, 0, 0) scale(0.7); }
+  12% { opacity: 0.72; }
+  55% { transform: translate3d(18px, -46vh, 0) scale(1); }
+  88% { opacity: 0.48; }
+  100% { opacity: 0; transform: translate3d(-10px, -92vh, 0) scale(0.55); }
+}
+
 .game-beam {
   position: absolute;
   height: 1px;
@@ -533,6 +578,38 @@ h1 span { color: var(--cyan); }
 @keyframes game-scan-purple {
   0% { opacity: 0.15; transform: translateX(18px) rotate(-12deg); }
   100% { opacity: 0.72; transform: translateX(-28px) rotate(-12deg); }
+}
+
+.circuit-energy {
+  position: absolute;
+  width: 2px;
+  height: 30%;
+  opacity: 0;
+  filter: blur(0.4px);
+  animation: circuit-energy-flow 6s ease-in-out infinite;
+  will-change: transform, opacity;
+}
+
+.energy-left {
+  left: 13%;
+  top: 8%;
+  background: linear-gradient(transparent, #49d7ff, transparent);
+  box-shadow: 0 0 10px 2px rgba(73, 215, 255, 0.55);
+}
+
+.energy-right {
+  right: 14%;
+  bottom: 5%;
+  background: linear-gradient(transparent, #ad66ff, transparent);
+  box-shadow: 0 0 10px 2px rgba(173, 102, 255, 0.52);
+  animation-delay: -3s;
+}
+
+@keyframes circuit-energy-flow {
+  0%, 18% { opacity: 0; transform: translateY(-70px) scaleY(0.45); }
+  38% { opacity: 0.65; }
+  70% { opacity: 0.22; }
+  100% { opacity: 0; transform: translateY(420px) scaleY(0.8); }
 }
 
 .game-circuit {
@@ -651,9 +728,10 @@ canvas { display: block; width: 100%; height: auto; touch-action: none; cursor: 
 @media (max-width: 650px) {
   .app { padding: 10px; align-content: start; }
   .game-screen { padding: 14px; }
+  .game-area-screen { height: calc(100vh - 20px); min-height: 500px; }
+  .game-area-topline { font-size: 0.55rem; }
   .start-screen { min-height: calc(100vh - 20px); }
   .welcome-screen { min-height: calc(100vh - 20px); }
-  .welcome-screen h1 { font-size: clamp(2.8rem, 14vw, 4.8rem); }
   #start-screen h1 { font-size: clamp(3.1rem, 17vw, 5.2rem); }
   #start-screen h1 span { -webkit-text-stroke-width: 1px; }
   .menu-orb { width: 280px; height: 280px; }

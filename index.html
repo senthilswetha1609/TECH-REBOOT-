@@ -32,25 +32,34 @@
       </div>
     </section>
 
-    <section id="welcome-screen" class="screen welcome-screen hidden" aria-labelledby="welcome-title">
-      <div class="welcome-grid" aria-hidden="true"></div>
-      <div class="welcome-content">
-        <div class="system-badge"><span></span> REPAIR SYSTEM <span></span></div>
-        <p class="welcome-kicker">TECH REBOOT</p>
-        <h1 id="welcome-title">Get Ready to Repair</h1>
-        <p class="welcome-message">Mission systems are standing by.</p>
-        <button id="back-menu-button" class="back-button" type="button">
-          <b aria-hidden="true">‹</b>
-          <span>Back to Menu</span>
-        </button>
+    <section id="welcome-screen" class="screen welcome-screen game-area-screen hidden" aria-label="TECH REBOOT game area">
+      <div class="game-area-topline" aria-hidden="true">
+        <span>TECH REBOOT // PLAY FIELD</span>
+        <span>STANDBY</span>
       </div>
+      <div class="game-area-canvas-wrap">
+        <canvas id="game-area-canvas" width="1280" height="720">
+          Your browser does not support HTML5 canvas.
+        </canvas>
+      </div>
+      <button id="back-menu-button" class="back-button compact-back-button" type="button">
+        <b aria-hidden="true">‹</b>
+        <span>Back to Menu</span>
+      </button>
     </section>
 
     <section id="game-screen" class="screen game-screen hidden" aria-label="Game">
       <div class="game-cyber-background" aria-hidden="true">
         <div class="game-grid"></div>
+        <div class="game-particles">
+          <span></span><span></span><span></span><span></span><span></span>
+          <span></span><span></span><span></span><span></span><span></span>
+          <span></span><span></span>
+        </div>
         <div class="game-beam beam-blue"></div>
         <div class="game-beam beam-purple"></div>
+        <div class="circuit-energy energy-left"></div>
+        <div class="circuit-energy energy-right"></div>
         <div class="game-circuit circuit-left"><i></i><i></i><i></i></div>
         <div class="game-circuit circuit-right"><i></i><i></i><i></i></div>
         <span class="game-node game-node-one"></span>
