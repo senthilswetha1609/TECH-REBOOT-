@@ -153,6 +153,21 @@
         <button id="complete-menu-button" class="secondary-button" type="button">Main Menu</button>
       </div>
     </section>
+
+    <section id="failed-screen" class="screen start-screen hidden" aria-labelledby="failed-title">
+      <p class="eyebrow">SYSTEM OFFLINE</p>
+      <h1 id="failed-title" class="complete-title">MISSION FAILED</h1>
+      <p class="subtitle">The countdown reached zero before the mission was completed.</p>
+      <div class="mission-results" aria-label="Failed mission results">
+        <div><span>Final score</span><strong id="failed-score">0</strong></div>
+        <div><span>High score</span><strong id="failed-high-score">0</strong></div>
+        <div><span>Failed level</span><strong id="failed-level">1</strong></div>
+      </div>
+      <div class="completion-actions">
+        <button id="retry-level-button" class="primary-button" type="button">Retry Level</button>
+        <button id="failed-menu-button" class="secondary-button" type="button">Back to Main Menu</button>
+      </div>
+    </section>
   </main>
 
   <script src="game.js"></script>

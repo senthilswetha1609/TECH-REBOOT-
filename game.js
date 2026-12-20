@@ -9,7 +9,8 @@ const screens = {
   start: document.getElementById("start-screen"),
   welcome: document.getElementById("welcome-screen"),
   game: document.getElementById("game-screen"),
-  complete: document.getElementById("complete-screen")
+  complete: document.getElementById("complete-screen"),
+  failed: document.getElementById("failed-screen")
 };
 
 const levelTitle = document.getElementById("level-title");
@@ -60,6 +61,13 @@ let repairEffect = null;
 let repairWarning = "";
 let repairWarningTimeout = null;
 let score = 0;
+let levelStartScore = 0;
+let highScore = 0;
+try {
+  highScore = Number(window.localStorage.getItem("techRebootHighScore")) || 0;
+} catch (error) {
+  highScore = 0;
+}
 let machineBonusAwarded = false;
 const CIRCUIT_REPAIR_POINTS = 100;
 const MACHINE_REPAIR_BONUS = 500;
@@ -123,7 +131,19 @@ function updateScoreDisplay() {
   const text = formatScore(score);
   if (repairScoreText) repairScoreText.textContent = text;
   if (levelScoreText) levelScoreText.textContent = text;
+  updateHighScore();
   updateGameplayPanel();
+}
+
+function updateHighScore() {
+  if (score > highScore) {
+    highScore = score;
+    try {
+      window.localStorage.setItem("techRebootHighScore", String(highScore));
+    } catch (error) {
+      // The in-memory high score remains available if storage is blocked.
+    }
+  }
 }
 
 function stopCountdown() {
@@ -149,8 +169,25 @@ function startCountdown(duration = GAME_DURATION_SECONDS) {
       if (welcomeTimeUpMessage) welcomeTimeUpMessage.classList.remove("hidden");
       if (levelTimeUpMessage) levelTimeUpMessage.classList.remove("hidden");
       pressedKeys.clear();
+      if ((levelIndex === 0 && !level1Completed) || (levelIndex > 0 && !completed)) {
+        missionFailed();
+      }
     }
   }, 1000);
+}
+
+function missionFailed() {
+  stopCountdown();
+  timeUp = true;
+  activeWire = null;
+  updateHighScore();
+  const failedScore = document.getElementById("failed-score");
+  const failedHighScore = document.getElementById("failed-high-score");
+  const failedLevel = document.getElementById("failed-level");
+  if (failedScore) failedScore.textContent = String(score);
+  if (failedHighScore) failedHighScore.textContent = String(highScore);
+  if (failedLevel) failedLevel.textContent = String(levelIndex + 1);
+  showScreen("failed");
 }
 
 function resetRepairGame() {
@@ -166,6 +203,7 @@ function resetRepairGame() {
     repairWarningTimeout = null;
   }
   score = 0;
+  levelStartScore = 0;
   updateScoreDisplay();
   startCountdown();
 }
@@ -1239,11 +1277,15 @@ document.getElementById("back-menu-button").addEventListener("click", () => {
 });
 
 document.getElementById("restart-button").addEventListener("click", () => {
+  score = levelStartScore;
   wires = [];
   activeWire = null;
   completed = false;
+  updateScoreDisplay();
   if (levelIndex >= 1) {
     startCountdown(getLevelDuration(levelIndex));
+  } else {
+    resetRepairGame();
   }
   makeLevel(levelIndex);
 });
@@ -1252,6 +1294,8 @@ document.getElementById("play-again-button").addEventListener("click", () => {
   if (levelIndex >= 1) {
     const duration = getLevelDuration(levelIndex);
     stopCountdown();
+    score = levelStartScore;
+    updateScoreDisplay();
     wires = [];
     activeWire = null;
     completed = false;
@@ -1267,8 +1311,28 @@ document.getElementById("play-again-button").addEventListener("click", () => {
 
 document.getElementById("complete-menu-button").addEventListener("click", () => showScreen("start"));
 
+document.getElementById("retry-level-button").addEventListener("click", () => {
+  if (levelIndex === 0) {
+    resetRepairGame();
+    showScreen("welcome");
+  } else {
+    score = levelStartScore;
+    wires = [];
+    activeWire = null;
+    completed = false;
+    stopCountdown();
+    updateScoreDisplay();
+    startCountdown(getLevelDuration(levelIndex));
+    makeLevel(levelIndex);
+    showScreen("game");
+  }
+});
+
+document.getElementById("failed-menu-button").addEventListener("click", () => showScreen("start"));
+
 document.getElementById("next-level-button").addEventListener("click", () => {
   const destination = Number(document.getElementById("next-level-button").dataset.destination || "2");
+  levelStartScore = score;
   levelIndex = destination - 1;
   wires = [];
   activeWire = null;
