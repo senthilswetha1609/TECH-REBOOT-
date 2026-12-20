@@ -239,6 +239,11 @@ body {
   width: 170px;
 }
 
+.level-mission-brief {
+  right: 24px;
+  top: 92px;
+}
+
 .game-screen > .time-up-message { position: fixed; }
 
 #game-area-canvas {

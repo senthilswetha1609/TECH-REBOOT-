@@ -21,7 +21,7 @@ const colors = ["#49d7ff", "#65f5a6", "#ffad66", "#d98cff", "#ffd166"];
 
 const levels = [
   { name: "Power Coupling", pairs: 2 },
-  { name: "Sensor Network", pairs: 3 },
+  { name: "Sensor Network", pairs: 6 },
   { name: "Logic Bus", pairs: 3 },
   { name: "Cooling Grid", pairs: 4 },
   { name: "Core Synchronization", pairs: 4 }
@@ -124,9 +124,9 @@ function stopCountdown() {
   }
 }
 
-function startCountdown() {
+function startCountdown(duration = GAME_DURATION_SECONDS) {
   stopCountdown();
-  remainingTime = GAME_DURATION_SECONDS;
+  remainingTime = duration;
   timeUp = false;
   if (welcomeTimeUpMessage) welcomeTimeUpMessage.classList.add("hidden");
   if (levelTimeUpMessage) levelTimeUpMessage.classList.add("hidden");
@@ -839,7 +839,23 @@ function completeLevel1() {
   const timeTaken = GAME_DURATION_SECONDS - remainingTime;
   if (completeScoreText) completeScoreText.textContent = String(score);
   if (completeTimeText) completeTimeText.textContent = formatTime(timeTaken);
+  configureCompletionScreen(1);
   window.setTimeout(() => showScreen("complete"), 1200);
+}
+
+function configureCompletionScreen(completedLevel) {
+  const eyebrow = document.querySelector("#complete-screen .eyebrow");
+  const title = document.getElementById("complete-title");
+  const subtitle = document.querySelector("#complete-screen .subtitle");
+  const nextButton = document.getElementById("next-level-button");
+  const replayButton = document.getElementById("play-again-button");
+  if (eyebrow) eyebrow.textContent = "MISSION COMPLETE";
+  if (title) title.textContent = completedLevel === 1 ? "Level 1 Machine Restored!" : "Level 2 Machine Restored!";
+  if (subtitle) subtitle.textContent = completedLevel === 1
+    ? "Level 1 is complete. The TECH REBOOT machine core is online."
+    : "Level 2 is complete. The sensor array is fully synchronized.";
+  if (nextButton) nextButton.classList.toggle("hidden", completedLevel !== 1);
+  if (replayButton) replayButton.textContent = completedLevel === 1 ? "Replay Level 1" : "Replay Level 2";
 }
 
 function makeLevel(index) {
@@ -854,8 +870,13 @@ function makeLevel(index) {
   const rightYs = [];
   const spacing = 390 / pairCount;
   for (let i = 0; i < pairCount; i++) {
-    leftYs.push(75 + spacing * i + spacing / 2);
-    rightYs.push(75 + spacing * i + spacing / 2);
+    if (index === 1) {
+      leftYs.push(72 + spacing * i + (i % 2 === 0 ? 0 : 18));
+      rightYs.push(90 + spacing * i - (i % 2 === 0 ? 8 : 18));
+    } else {
+      leftYs.push(75 + spacing * i + spacing / 2);
+      rightYs.push(75 + spacing * i + spacing / 2);
+    }
   }
 
   for (let i = 0; i < pairCount; i++) {
@@ -868,9 +889,13 @@ function makeLevel(index) {
   }
 
   levelTitle.textContent = `Level ${index + 1}: ${level.name}`;
-  progressText.textContent = "LEVEL 1";
-  progressBar.style.width = "100%";
-  statusText.textContent = "Connect matching components to restore the machine.";
+  progressText.textContent = `LEVEL ${index + 1}`;
+  progressBar.style.width = index === 0 ? "100%" : "100%";
+  statusText.textContent = index === 1
+    ? "Drag each left sensor connector to its matching numbered right port."
+    : "Connect matching components to restore the machine.";
+  const level2Mission = document.getElementById("level2-mission");
+  if (level2Mission) level2Mission.classList.toggle("hidden", index !== 1);
   updateGameplayPanel();
   draw();
 }
@@ -888,19 +913,28 @@ function drawMachineBackground() {
     ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(canvas.width, y); ctx.stroke();
   }
 
-  ctx.fillStyle = "#0d2038";
-  ctx.strokeStyle = "rgba(73,215,255,0.22)";
+  ctx.fillStyle = levelIndex === 1 ? "#1a1838" : "#0d2038";
+  ctx.strokeStyle = levelIndex === 1 ? "rgba(173,102,255,0.35)" : "rgba(73,215,255,0.22)";
   ctx.lineWidth = 2;
-  ctx.fillRect(335, 145, 290, 250);
-  ctx.strokeRect(335, 145, 290, 250);
+  ctx.fillRect(levelIndex === 1 ? 360 : 335, levelIndex === 1 ? 170 : 145, levelIndex === 1 ? 240 : 290, levelIndex === 1 ? 200 : 250);
+  ctx.strokeRect(levelIndex === 1 ? 360 : 335, levelIndex === 1 ? 170 : 145, levelIndex === 1 ? 240 : 290, levelIndex === 1 ? 200 : 250);
+  if (levelIndex === 1) {
+    ctx.strokeStyle = "rgba(173,102,255,0.38)";
+    for (let i = 0; i < 5; i++) {
+      ctx.beginPath();
+      ctx.moveTo(390, 195 + i * 31);
+      ctx.lineTo(570, 195 + i * 31);
+      ctx.stroke();
+    }
+  }
   ctx.fillStyle = "#49d7ff";
   ctx.globalAlpha = 0.55;
-  ctx.fillRect(395, 112, 170, 8);
+  ctx.fillRect(levelIndex === 1 ? 420 : 395, levelIndex === 1 ? 137 : 112, levelIndex === 1 ? 120 : 170, 8);
   ctx.globalAlpha = 1;
   ctx.font = "700 14px Segoe UI";
   ctx.fillStyle = "#91a9bf";
   ctx.textAlign = "center";
-  ctx.fillText("DAMAGED MACHINE CORE", 480, 290);
+  ctx.fillText(levelIndex === 1 ? "SENSOR ARRAY // L2" : "DAMAGED MACHINE CORE", 480, 290);
   ctx.fillStyle = "#1a3552";
   ctx.fillRect(420, 310, 120, 48);
   ctx.strokeStyle = "#49d7ff";
@@ -1016,17 +1050,17 @@ canvas.addEventListener("pointerup", event => {
       statusText.textContent = "Connection secured.";
       if (wires.length === levels[levelIndex].pairs) {
         completed = true;
-        statusText.textContent = levelIndex === levels.length - 1
-          ? "Core synchronized! Final repair complete."
-          : "Level complete! Preparing next repair...";
+        stopCountdown();
+        statusText.textContent = levelIndex === 1
+          ? "Level 2 complete! Sensor array synchronized."
+          : "Level complete!";
         draw();
         window.setTimeout(() => {
-          if (levelIndex === levels.length - 1) {
-            showScreen("complete");
-          } else {
-            levelIndex++;
-            makeLevel(levelIndex);
-          }
+          const timeTaken = levelIndex === 1 ? 150 - remainingTime : 0;
+          if (completeScoreText) completeScoreText.textContent = String(score);
+          if (completeTimeText) completeTimeText.textContent = formatTime(timeTaken);
+          configureCompletionScreen(levelIndex === 1 ? 2 : levelIndex + 1);
+          showScreen("complete");
         }, 900);
       }
     } else {
@@ -1052,11 +1086,31 @@ document.getElementById("back-menu-button").addEventListener("click", () => {
 document.getElementById("restart-button").addEventListener("click", () => makeLevel(levelIndex));
 
 document.getElementById("play-again-button").addEventListener("click", () => {
-  levelIndex = 0;
-  resetRepairGame();
-  showScreen("welcome");
+  if (levelIndex === 1) {
+    stopCountdown();
+    wires = [];
+    activeWire = null;
+    completed = false;
+    startCountdown(150);
+    makeLevel(1);
+    showScreen("game");
+  } else {
+    levelIndex = 0;
+    resetRepairGame();
+    showScreen("welcome");
+  }
 });
 
 document.getElementById("complete-menu-button").addEventListener("click", () => showScreen("start"));
+
+document.getElementById("next-level-button").addEventListener("click", () => {
+  levelIndex = 1;
+  wires = [];
+  activeWire = null;
+  completed = false;
+  startCountdown(150);
+  makeLevel(1);
+  showScreen("game");
+});
 
 showScreen("start");
