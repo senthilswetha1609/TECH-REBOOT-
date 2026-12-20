@@ -1,5 +1,82 @@
 "use strict";
 
+let soundEnabled = true;
+try {
+  soundEnabled = window.localStorage.getItem("techRebootSoundEnabled") !== "false";
+} catch (error) {
+  soundEnabled = true;
+}
+let audioContext = null;
+
+function getAudioContext() {
+  if (!soundEnabled) return null;
+  if (!audioContext) {
+    const AudioContextClass = window.AudioContext || window.webkitAudioContext;
+    if (!AudioContextClass) return null;
+    audioContext = new AudioContextClass();
+  }
+  if (audioContext.state === "suspended") audioContext.resume();
+  return audioContext;
+}
+
+function playTone(frequency, startOffset, duration, volume = 0.045, type = "sine") {
+  const context = getAudioContext();
+  if (!context) return;
+  const start = context.currentTime + startOffset;
+  const oscillator = context.createOscillator();
+  const gain = context.createGain();
+  oscillator.type = type;
+  oscillator.frequency.setValueAtTime(frequency, start);
+  gain.gain.setValueAtTime(0.0001, start);
+  gain.gain.exponentialRampToValueAtTime(volume, start + 0.008);
+  gain.gain.exponentialRampToValueAtTime(0.0001, start + duration);
+  oscillator.connect(gain);
+  gain.connect(context.destination);
+  oscillator.start(start);
+  oscillator.stop(start + duration + 0.02);
+}
+
+function playClickSound() {
+  playTone(620, 0, 0.045, 0.025, "square");
+}
+
+function playCircuitSelectSound() {
+  playTone(330, 0, 0.07, 0.035, "triangle");
+  playTone(660, 0.025, 0.08, 0.025, "sine");
+}
+
+function playCircuitRepairSound() {
+  playTone(440, 0, 0.09, 0.04, "triangle");
+  playTone(660, 0.055, 0.11, 0.035, "sine");
+}
+
+function playMissionCompleteSound() {
+  [440, 554, 660].forEach((frequency, index) => playTone(frequency, index * 0.09, 0.16, 0.032, "triangle"));
+}
+
+function playFailureSound() {
+  playTone(180, 0, 0.22, 0.045, "sawtooth");
+  playTone(135, 0.16, 0.28, 0.04, "sawtooth");
+}
+
+function playVictorySound() {
+  [440, 554, 659, 880].forEach((frequency, index) => playTone(frequency, index * 0.12, 0.22, 0.035, "triangle"));
+  [659, 880].forEach((frequency, index) => playTone(frequency, 0.55 + index * 0.12, 0.28, 0.028, "sine"));
+}
+
+function updateSoundToggle() {
+  const toggle = document.getElementById("sound-toggle");
+  if (!toggle) return;
+  toggle.setAttribute("aria-pressed", String(soundEnabled));
+  toggle.textContent = soundEnabled ? "♪ SOUND ON" : "♪ SOUND OFF";
+  toggle.title = soundEnabled ? "Turn sound off" : "Turn sound on";
+}
+
+document.addEventListener("click", event => {
+  const button = event.target.closest("button");
+  if (button && button.id !== "sound-toggle") playClickSound();
+}, true);
+
 const canvas = document.getElementById("game-canvas");
 const ctx = canvas.getContext("2d");
 const gameAreaCanvas = document.getElementById("game-area-canvas");
@@ -198,6 +275,7 @@ function missionFailed() {
   stopCountdown();
   timeUp = true;
   activeWire = null;
+  playFailureSound();
   updateHighScore();
   const failedScore = document.getElementById("failed-score");
   const failedHighScore = document.getElementById("failed-high-score");
@@ -857,6 +935,7 @@ gameAreaCanvas.addEventListener("pointerdown", event => {
   if (clickedModule) {
     selectedRepair = clickedModule.id;
     repairStatus = `${clickedModule.id} SELECTED — CHOOSE MATCHING ${clickedModule.id} PORT`;
+    playCircuitSelectSound();
     drawGameArea();
     return;
   }
@@ -886,6 +965,7 @@ gameAreaCanvas.addEventListener("pointerdown", event => {
           machineBonusAwarded = true;
           score += MACHINE_REPAIR_BONUS;
         }
+        playCircuitRepairSound();
         updateScoreDisplay();
         repairStatus = repairedConnections.size === repairModules.length
           ? "CIRCUIT REPAIRED"
@@ -957,6 +1037,8 @@ function configureCompletionScreen(completedLevel) {
   }
   showNewHighScoreMessage();
   document.getElementById("complete-screen").classList.toggle("final-victory", completedLevel === 5);
+  if (completedLevel === 5) playVictorySound();
+  else playMissionCompleteSound();
 }
 
 function makeLevel(index) {
@@ -1231,6 +1313,7 @@ canvas.addEventListener("pointerdown", event => {
   if (node && node.side === "left" && !connectedNode(node)) {
     canvas.setPointerCapture(event.pointerId);
     activeWire = { from: node, x: point.x, y: point.y, color: node.color };
+    playCircuitSelectSound();
   }
 });
 
@@ -1253,6 +1336,7 @@ canvas.addEventListener("pointerup", event => {
     if (start.from.id === target.id) {
       wires.push({ from: start.from, to: target, color: start.color });
       score += CIRCUIT_REPAIR_POINTS;
+      playCircuitRepairSound();
       updateScoreDisplay();
       updateGameplayPanel();
       statusText.textContent = "Connection secured.";
@@ -1370,5 +1454,17 @@ document.getElementById("next-level-button").addEventListener("click", () => {
   showScreen("game");
 });
 
+document.getElementById("sound-toggle").addEventListener("click", () => {
+  soundEnabled = !soundEnabled;
+  try {
+    window.localStorage.setItem("techRebootSoundEnabled", String(soundEnabled));
+  } catch (error) {
+    // Sound preference still applies for the current page session.
+  }
+  updateSoundToggle();
+  if (soundEnabled) playClickSound();
+});
+
+updateSoundToggle();
 updateMainMenuHighScore();
 showScreen("start");
