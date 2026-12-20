@@ -78,6 +78,22 @@ body {
 }
 
 .game-area-topline span:last-child { color: #65f5a6; }
+.game-area-topline .score-display {
+  color: #65f5a6;
+  font-size: 0.75rem;
+  font-weight: 800;
+  text-shadow: 0 0 12px rgba(101, 245, 166, 0.55);
+}
+
+.level-score {
+  color: #65f5a6;
+  font-family: Consolas, "Courier New", monospace;
+  font-size: 0.82rem;
+  font-weight: 800;
+  letter-spacing: 0.12em;
+  text-shadow: 0 0 12px rgba(101, 245, 166, 0.45);
+  white-space: nowrap;
+}
 
 .game-area-canvas-wrap {
   width: 100%;

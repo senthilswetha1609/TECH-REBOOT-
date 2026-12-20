@@ -59,6 +59,37 @@ let repairStatus = "SELECT ANY CIRCUIT CONNECTION";
 let repairEffect = null;
 let repairWarning = "";
 let repairWarningTimeout = null;
+let score = 0;
+let machineBonusAwarded = false;
+const CIRCUIT_REPAIR_POINTS = 100;
+const MACHINE_REPAIR_BONUS = 500;
+const repairScoreText = document.getElementById("repair-score");
+const levelScoreText = document.getElementById("level-score");
+
+function formatScore(value) {
+  return `SCORE ${String(value).padStart(4, "0")}`;
+}
+
+function updateScoreDisplay() {
+  const text = formatScore(score);
+  if (repairScoreText) repairScoreText.textContent = text;
+  if (levelScoreText) levelScoreText.textContent = text;
+}
+
+function resetRepairGame() {
+  repairedConnections.clear();
+  selectedRepair = null;
+  repairStatus = "SELECT ANY CIRCUIT CONNECTION";
+  repairEffect = null;
+  repairWarning = "";
+  machineBonusAwarded = false;
+  if (repairWarningTimeout) {
+    window.clearTimeout(repairWarningTimeout);
+    repairWarningTimeout = null;
+  }
+  score = 0;
+  updateScoreDisplay();
+}
 
 function showRepairWarning(message) {
   repairWarning = `WARNING: ${message}`;
@@ -701,12 +732,21 @@ gameAreaCanvas.addEventListener("pointerdown", event => {
   if (selectedRepair) {
     if (clickedPort) {
       if (clickedPort.id === selectedRepair) {
+        const alreadyRepaired = repairedConnections.has(selectedRepair);
         repairedConnections.add(selectedRepair);
+        if (!alreadyRepaired) {
+          score += CIRCUIT_REPAIR_POINTS;
+        }
         repairEffect = {
           id: selectedRepair,
           complete: repairedConnections.size === repairModules.length,
           started: performance.now()
         };
+        if (repairedConnections.size === repairModules.length && !machineBonusAwarded) {
+          machineBonusAwarded = true;
+          score += MACHINE_REPAIR_BONUS;
+        }
+        updateScoreDisplay();
         repairStatus = repairedConnections.size === repairModules.length
           ? "CIRCUIT REPAIRED"
           : `${selectedRepair} REPAIRED — SELECT ANY CIRCUIT`;
@@ -886,6 +926,8 @@ canvas.addEventListener("pointerup", event => {
   if (target && target.side === "right") {
     if (start.from.id === target.id) {
       wires.push({ from: start.from, to: target, color: start.color });
+      score += CIRCUIT_REPAIR_POINTS;
+      updateScoreDisplay();
       statusText.textContent = "Connection secured.";
       if (wires.length === levels[levelIndex].pairs) {
         completed = true;
@@ -913,6 +955,7 @@ canvas.addEventListener("pointerup", event => {
 
 document.getElementById("start-button").addEventListener("click", () => {
   levelIndex = 0;
+  resetRepairGame();
   showScreen("welcome");
 });
 
