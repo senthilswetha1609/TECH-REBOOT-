@@ -1212,12 +1212,11 @@ function makeLevel(index) {
   const rightYs = [];
   const spacing = 390 / pairCount;
   for (let i = 0; i < pairCount; i++) {
-    if (index === 4) {
+    if (index === 1) {
+      leftYs.push(72 + i * 93);
+    } else if (index === 4) {
       leftYs.push(75 + spacing * i + (i % 2 === 0 ? 18 : -10));
       rightYs.push(70 + spacing * i + (i % 3 === 0 ? 20 : i % 3 === 1 ? -14 : 5));
-    } else if (index === 1) {
-      leftYs.push(72 + spacing * i + (i % 2 === 0 ? 0 : 18));
-      rightYs.push(90 + spacing * i - (i % 2 === 0 ? 8 : 18));
     } else if (index === 2) {
       leftYs.push(82 + spacing * i + (i % 3 === 0 ? 22 : i % 3 === 1 ? -12 : 8));
       rightYs.push(74 + spacing * i + (i % 3 === 0 ? -10 : i % 3 === 1 ? 18 : 2));
@@ -1229,14 +1228,20 @@ function makeLevel(index) {
       rightYs.push(75 + spacing * i + spacing / 2);
     }
   }
+  if (index === 1) {
+    for (let i = 0; i < pairCount; i++) {
+      rightYs.push(84 + i * 93);
+    }
+  }
 
   for (let i = 0; i < pairCount; i++) {
     const color = colors[i % colors.length];
     nodes.push({ id: i, side: "left", x: 175, y: leftYs[i], radius: pairCount > 10 ? 18 : 24, color, label: i + 1 });
   }
   for (let i = 0; i < pairCount; i++) {
-    const targetIndex = (i + index + 1) % pairCount;
-    nodes.push({ id: targetIndex, side: "right", x: 785, y: rightYs[i], radius: pairCount > 10 ? 18 : 24, color: colors[targetIndex % colors.length], label: targetIndex + 1 });
+    const targetIndex = index === 1 ? i : (i + index + 1) % pairCount;
+    const rightPosition = index === 1 ? targetIndex : i;
+    nodes.push({ id: targetIndex, side: "right", x: 785, y: rightYs[rightPosition], radius: pairCount > 10 ? 18 : 24, color: colors[targetIndex % colors.length], label: targetIndex + 1 });
   }
 
   levelTitle.textContent = `Level ${index + 1}: ${level.name}`;
@@ -1487,10 +1492,16 @@ function canvasPoint(event) {
 }
 
 function nodeAt(point) {
-  return nodes.find(node => {
+  let closest = null;
+  let closestDistance = Infinity;
+  nodes.forEach(node => {
     const distance = Math.hypot(point.x - node.x, point.y - node.y);
-    return distance <= node.radius + 10;
+    if (distance <= node.radius + 14 && distance < closestDistance) {
+      closest = node;
+      closestDistance = distance;
+    }
   });
+  return closest;
 }
 
 function connectedNode(node) {
