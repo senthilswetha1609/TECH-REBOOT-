@@ -55,7 +55,8 @@ const repairPorts = [
 ];
 const repairedConnections = new Set();
 let selectedRepair = null;
-let repairStatus = "SELECT PWR CONNECTION";
+let repairStatus = "SELECT ANY CIRCUIT CONNECTION";
+let repairEffect = null;
 
 window.addEventListener("keydown", event => {
   const key = event.key.toLowerCase();
@@ -96,6 +97,7 @@ function animateGameArea(time) {
   if (lastGameAreaTime === null) lastGameAreaTime = time;
   const deltaTime = Math.min((time - lastGameAreaTime) / 1000, 0.05);
   lastGameAreaTime = time;
+  if (repairEffect && time - repairEffect.started >= 1400) repairEffect = null;
   updateTechnician(deltaTime);
   drawGameArea();
   gameAreaAnimationFrame = requestAnimationFrame(animateGameArea);
@@ -328,6 +330,7 @@ function drawDamagedMachine(x, y) {
 }
 
 function drawRepairPorts() {
+  const effectAge = repairEffect ? performance.now() - repairEffect.started : null;
   repairPorts.forEach(port => {
     const module = repairModules.find(item => item.id === port.id);
     const repaired = repairedConnections.has(port.id);
@@ -365,6 +368,29 @@ function drawRepairPorts() {
       gameAreaCtx.lineTo(port.x - 1, port.y + 4);
       gameAreaCtx.lineTo(port.x + 6, port.y - 5);
       gameAreaCtx.stroke();
+    }
+
+    if (repairEffect && repairEffect.id === port.id && effectAge !== null && effectAge < 1400) {
+      const progress = effectAge / 1400;
+      const pulseRadius = 12 + progress * 34;
+      gameAreaCtx.save();
+      gameAreaCtx.globalAlpha = 1 - progress;
+      gameAreaCtx.strokeStyle = "#65f5a6";
+      gameAreaCtx.lineWidth = 4;
+      gameAreaCtx.shadowColor = "#65f5a6";
+      gameAreaCtx.shadowBlur = 20;
+      gameAreaCtx.beginPath();
+      gameAreaCtx.arc(port.x, port.y, pulseRadius, 0, Math.PI * 2);
+      gameAreaCtx.stroke();
+      for (let i = 0; i < 8; i++) {
+        const angle = (Math.PI * 2 * i) / 8;
+        const distance = 16 + progress * 38;
+        gameAreaCtx.beginPath();
+        gameAreaCtx.arc(port.x + Math.cos(angle) * distance, port.y + Math.sin(angle) * distance, 2.5, 0, Math.PI * 2);
+        gameAreaCtx.fillStyle = i % 2 ? module.color : "#ffffff";
+        gameAreaCtx.fill();
+      }
+      gameAreaCtx.restore();
     }
   });
 }
@@ -610,12 +636,8 @@ gameAreaCanvas.addEventListener("pointerdown", event => {
   });
 
   if (clickedModule) {
-    if (repairModules.indexOf(clickedModule) === repairedConnections.size) {
-      selectedRepair = clickedModule.id;
-      repairStatus = `${clickedModule.id} SELECTED — CHOOSE MATCHING PORT`;
-    } else {
-      repairStatus = `CONNECT ${repairModules[repairedConnections.size].id} NEXT`;
-    }
+    selectedRepair = clickedModule.id;
+    repairStatus = `${clickedModule.id} SELECTED — CHOOSE MATCHING ${clickedModule.id} PORT`;
     drawGameArea();
     return;
   }
@@ -626,20 +648,14 @@ gameAreaCanvas.addEventListener("pointerdown", event => {
     );
     if (clickedPort) {
       if (clickedPort.id === selectedRepair) {
-        const expected = repairModules[repairedConnections.size];
-        if (selectedRepair === expected.id) {
-          repairedConnections.add(selectedRepair);
-          repairStatus = repairedConnections.size === repairModules.length
-            ? "FIRST MACHINE REPAIRS COMPLETE"
-            : `${selectedRepair} REPAIRED — SELECT ${repairModules[repairedConnections.size].id}`;
-          selectedRepair = null;
-        } else {
-          repairStatus = `CONNECT ${expected.id} NEXT`;
-          selectedRepair = null;
-        }
+        repairedConnections.add(selectedRepair);
+        repairEffect = { id: selectedRepair, started: performance.now() };
+        repairStatus = repairedConnections.size === repairModules.length
+          ? "ALL CIRCUIT REPAIRS COMPLETE"
+          : `${selectedRepair} REPAIRED — SELECT ANY CIRCUIT`;
+        selectedRepair = null;
       } else {
         repairStatus = `WRONG PORT — ${selectedRepair} DOES NOT MATCH`;
-        selectedRepair = null;
       }
       drawGameArea();
     }
