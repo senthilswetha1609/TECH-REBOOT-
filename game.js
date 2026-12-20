@@ -82,6 +82,9 @@ const levelTimeText = document.getElementById("level-time");
 const levelRepairedText = document.getElementById("level-repaired");
 const levelDamagedText = document.getElementById("level-damaged");
 const levelTimeUpMessage = document.getElementById("level-time-up");
+const completeScoreText = document.getElementById("complete-score");
+const completeTimeText = document.getElementById("complete-time");
+let level1Completed = false;
 
 function formatTime(seconds) {
   const minutes = Math.floor(seconds / 60);
@@ -148,6 +151,7 @@ function resetRepairGame() {
   repairEffect = null;
   repairWarning = "";
   machineBonusAwarded = false;
+  level1Completed = false;
   if (repairWarningTimeout) {
     window.clearTimeout(repairWarningTimeout);
     repairWarningTimeout = null;
@@ -818,6 +822,7 @@ gameAreaCanvas.addEventListener("pointerdown", event => {
           ? "CIRCUIT REPAIRED"
           : `${selectedRepair} REPAIRED — SELECT ANY CIRCUIT`;
         selectedRepair = null;
+        if (repairedConnections.size === repairModules.length) completeLevel1();
       } else {
         showRepairWarning(`${selectedRepair} does not match ${clickedPort.id}`);
       }
@@ -825,6 +830,17 @@ gameAreaCanvas.addEventListener("pointerdown", event => {
     }
   }
 });
+
+function completeLevel1() {
+  if (level1Completed) return;
+  level1Completed = true;
+  stopCountdown();
+  selectedRepair = null;
+  const timeTaken = GAME_DURATION_SECONDS - remainingTime;
+  if (completeScoreText) completeScoreText.textContent = String(score);
+  if (completeTimeText) completeTimeText.textContent = formatTime(timeTaken);
+  window.setTimeout(() => showScreen("complete"), 1200);
+}
 
 function makeLevel(index) {
   const level = levels[index];
@@ -852,8 +868,8 @@ function makeLevel(index) {
   }
 
   levelTitle.textContent = `Level ${index + 1}: ${level.name}`;
-  progressText.textContent = `${index + 1} / 5`;
-  progressBar.style.width = `${((index + 1) / 5) * 100}%`;
+  progressText.textContent = "LEVEL 1";
+  progressBar.style.width = "100%";
   statusText.textContent = "Connect matching components to restore the machine.";
   updateGameplayPanel();
   draw();
@@ -1037,8 +1053,10 @@ document.getElementById("restart-button").addEventListener("click", () => makeLe
 
 document.getElementById("play-again-button").addEventListener("click", () => {
   levelIndex = 0;
-  stopCountdown();
-  showScreen("start");
+  resetRepairGame();
+  showScreen("welcome");
 });
+
+document.getElementById("complete-menu-button").addEventListener("click", () => showScreen("start"));
 
 showScreen("start");

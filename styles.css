@@ -150,6 +150,70 @@ body {
   text-align: right;
 }
 
+.mission-brief {
+  position: absolute;
+  z-index: 4;
+  right: 18px;
+  top: 18px;
+  width: 230px;
+  padding: 12px;
+  border: 1px solid rgba(173, 102, 255, 0.5);
+  border-radius: 7px;
+  background: rgba(4, 10, 25, 0.92);
+  box-shadow: 0 0 22px rgba(173, 102, 255, 0.12);
+  color: #dff8ff;
+  font-family: Consolas, "Courier New", monospace;
+  font-size: 0.62rem;
+  line-height: 1.45;
+  text-align: left;
+}
+
+.mission-brief strong {
+  display: block;
+  color: #65f5a6;
+  margin: 5px 0;
+}
+
+.mission-brief p { margin: 0; color: #91a9bf; }
+
+.mission-results {
+  display: flex;
+  justify-content: center;
+  gap: 16px;
+  margin: 18px 0 8px;
+}
+
+.mission-results div {
+  min-width: 150px;
+  padding: 12px;
+  border: 1px solid rgba(73, 215, 255, 0.38);
+  border-radius: 8px;
+  background: rgba(5, 11, 24, 0.72);
+  text-align: center;
+}
+
+.mission-results span,
+.mission-results strong { display: block; }
+.mission-results span {
+  color: #91a9bf;
+  font-size: 0.72rem;
+  text-transform: uppercase;
+  letter-spacing: 0.12em;
+}
+.mission-results strong {
+  margin-top: 5px;
+  color: #65f5a6;
+  font-family: Consolas, "Courier New", monospace;
+  font-size: 1.35rem;
+}
+
+.completion-actions {
+  display: flex;
+  justify-content: center;
+  gap: 12px;
+  margin-top: 12px;
+}
+
 .time-up-message {
   position: absolute;
   z-index: 8;

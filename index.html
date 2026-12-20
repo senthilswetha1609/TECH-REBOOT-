@@ -23,12 +23,12 @@
         <div class="system-badge"><span></span> SYSTEM READY <span></span></div>
         <p class="eyebrow">ROBOT REPAIR DIVISION</p>
         <h1 id="game-title">TECH <span>REBOOT</span></h1>
-        <p class="subtitle">Reconnect the damaged machine core across 5 repair levels.</p>
+        <p class="subtitle">Complete Level 1: restore the damaged machine core.</p>
         <button id="start-button" class="primary-button" type="button">
           <span>Start Game</span>
           <b aria-hidden="true">›</b>
         </button>
-        <p class="controls-tip">5 SYSTEMS // 5 REPAIR MISSIONS</p>
+        <p class="controls-tip">LEVEL 1 // 4 CIRCUIT REPAIRS</p>
       </div>
     </section>
 
@@ -42,6 +42,11 @@
         <canvas id="game-area-canvas" width="1280" height="720">
           Your browser does not support HTML5 canvas.
         </canvas>
+        <aside class="mission-brief" aria-labelledby="mission-objective-title">
+          <div class="panel-title" id="mission-objective-title">LEVEL 1 OBJECTIVE</div>
+          <strong>Restore all 4 damaged circuits.</strong>
+          <p>Select a damaged circuit module, then connect it to the port with the matching PWR, DATA, CTRL, or SENS label.</p>
+        </aside>
         <aside class="gameplay-info-panel" aria-label="Gameplay information">
           <div class="panel-title">MISSION DATA</div>
           <dl>
@@ -85,7 +90,7 @@
           <h2 id="level-title">Level 1</h2>
         </div>
         <div class="progress" aria-label="Level progress">
-          <span id="progress-text">1 / 5</span>
+          <span id="progress-text">LEVEL 1</span>
           <div class="progress-track"><div id="progress-bar"></div></div>
         </div>
         <div id="level-score" class="level-score" aria-label="Current score">SCORE 0000</div>
@@ -117,8 +122,15 @@
     <section id="complete-screen" class="screen start-screen hidden" aria-labelledby="complete-title">
       <p class="eyebrow">MISSION COMPLETE</p>
       <h1 id="complete-title" class="complete-title">Machine Restored!</h1>
-      <p class="subtitle">All 5 repair levels are complete. The TECH REBOOT system is online.</p>
-      <button id="play-again-button" class="primary-button" type="button">Play Again</button>
+      <p class="subtitle">Level 1 is complete. The TECH REBOOT machine core is online.</p>
+      <div class="mission-results" aria-label="Level 1 results">
+        <div><span>Final score</span><strong id="complete-score">0</strong></div>
+        <div><span>Time taken</span><strong id="complete-time">00:00</strong></div>
+      </div>
+      <div class="completion-actions">
+        <button id="play-again-button" class="primary-button" type="button">Replay Level 1</button>
+        <button id="complete-menu-button" class="secondary-button" type="button">Main Menu</button>
+      </div>
     </section>
   </main>
 
