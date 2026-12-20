@@ -1221,8 +1221,8 @@ function makeLevel(index) {
       leftYs.push(70 + i * 44);
       rightYs.push(70 + ((i * 5 + 2) % pairCount) * 44);
     } else if (index === 4) {
-      leftYs.push(75 + spacing * i + (i % 2 === 0 ? 18 : -10));
-      rightYs.push(70 + spacing * i + (i % 3 === 0 ? 20 : i % 3 === 1 ? -14 : 5));
+      leftYs.push(58 + i * 36);
+      rightYs.push(58 + ((i * 7 + 3) % pairCount) * 36);
     } else {
       leftYs.push(75 + spacing * i + spacing / 2);
       rightYs.push(75 + spacing * i + spacing / 2);
@@ -1236,12 +1236,12 @@ function makeLevel(index) {
 
   for (let i = 0; i < pairCount; i++) {
     const color = colors[i % colors.length];
-    nodes.push({ id: i, side: "left", x: 175, y: leftYs[i], radius: pairCount >= 7 ? 20 : 24, color, label: i + 1 });
+    nodes.push({ id: i, side: "left", x: 175, y: leftYs[i], radius: pairCount >= 10 ? 14 : pairCount >= 7 ? 20 : 24, color, label: i + 1 });
   }
   for (let i = 0; i < pairCount; i++) {
-    const targetIndex = index === 1 || index === 2 || index === 3 ? i : (i + index + 1) % pairCount;
-    const rightPosition = index === 1 ? targetIndex : index === 2 ? i : index === 3 ? i : i;
-    nodes.push({ id: targetIndex, side: "right", x: 785, y: rightYs[rightPosition], radius: pairCount >= 7 ? 18 : 24, color: colors[targetIndex % colors.length], label: targetIndex + 1 });
+    const targetIndex = index === 1 || index === 2 || index === 3 || index === 4 ? i : (i + index + 1) % pairCount;
+    const rightPosition = index === 1 ? targetIndex : index === 2 ? i : index === 3 ? i : index === 4 ? i : i;
+    nodes.push({ id: targetIndex, side: "right", x: 785, y: rightYs[rightPosition], radius: pairCount >= 10 ? 14 : pairCount >= 7 ? 18 : 24, color: colors[targetIndex % colors.length], label: targetIndex + 1 });
   }
 
   levelTitle.textContent = `Level ${index + 1}: ${level.name}`;
