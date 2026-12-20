@@ -57,6 +57,19 @@ const repairedConnections = new Set();
 let selectedRepair = null;
 let repairStatus = "SELECT ANY CIRCUIT CONNECTION";
 let repairEffect = null;
+let repairWarning = "";
+let repairWarningTimeout = null;
+
+function showRepairWarning(message) {
+  repairWarning = `WARNING: ${message}`;
+  if (repairWarningTimeout) window.clearTimeout(repairWarningTimeout);
+  repairWarningTimeout = window.setTimeout(() => {
+    repairWarning = "";
+    repairWarningTimeout = null;
+    drawGameArea();
+  }, 1800);
+  drawGameArea();
+}
 
 window.addEventListener("keydown", event => {
   const key = event.key.toLowerCase();
@@ -97,7 +110,7 @@ function animateGameArea(time) {
   if (lastGameAreaTime === null) lastGameAreaTime = time;
   const deltaTime = Math.min((time - lastGameAreaTime) / 1000, 0.05);
   lastGameAreaTime = time;
-  if (repairEffect && time - repairEffect.started >= 1400) repairEffect = null;
+  if (repairEffect && time - repairEffect.started >= 1800) repairEffect = null;
   updateTechnician(deltaTime);
   drawGameArea();
   gameAreaAnimationFrame = requestAnimationFrame(animateGameArea);
@@ -331,6 +344,7 @@ function drawDamagedMachine(x, y) {
 
 function drawRepairPorts() {
   const effectAge = repairEffect ? performance.now() - repairEffect.started : null;
+  const allRepaired = repairedConnections.size === repairModules.length;
   repairPorts.forEach(port => {
     const module = repairModules.find(item => item.id === port.id);
     const repaired = repairedConnections.has(port.id);
@@ -345,17 +359,17 @@ function drawRepairPorts() {
       gameAreaCtx.stroke();
       gameAreaCtx.shadowBlur = 0;
     }
-    gameAreaCtx.fillStyle = repaired ? module.color : "#071020";
-    gameAreaCtx.strokeStyle = module.color;
+    gameAreaCtx.fillStyle = repaired ? "#65f5a6" : "#071020";
+    gameAreaCtx.strokeStyle = repaired ? "#65f5a6" : module.color;
     gameAreaCtx.lineWidth = 3;
-    gameAreaCtx.shadowColor = module.color;
+    gameAreaCtx.shadowColor = repaired ? "#65f5a6" : module.color;
     gameAreaCtx.shadowBlur = repaired ? 22 : 10;
     gameAreaCtx.beginPath();
     gameAreaCtx.arc(port.x, port.y, repaired ? 10 : 8, 0, Math.PI * 2);
     gameAreaCtx.fill();
     gameAreaCtx.stroke();
     gameAreaCtx.shadowBlur = 0;
-    gameAreaCtx.fillStyle = module.color;
+    gameAreaCtx.fillStyle = repaired ? "#65f5a6" : module.color;
     gameAreaCtx.font = "700 9px Consolas, monospace";
     gameAreaCtx.textAlign = "center";
     gameAreaCtx.fillText(port.id, port.x, port.y + 24);
@@ -392,19 +406,44 @@ function drawRepairPorts() {
       }
       gameAreaCtx.restore();
     }
+
+    if (allRepaired && repairEffect && repairEffect.complete && effectAge !== null && effectAge < 1800) {
+      const portIndex = repairPorts.indexOf(port);
+      const staggeredAge = Math.max(0, effectAge - portIndex * 90);
+      const progress = Math.min(1, staggeredAge / 700);
+      if (progress > 0 && progress < 1) {
+        gameAreaCtx.save();
+        gameAreaCtx.globalAlpha = 1 - progress;
+        gameAreaCtx.strokeStyle = "#65f5a6";
+        gameAreaCtx.lineWidth = 3;
+        gameAreaCtx.shadowColor = "#65f5a6";
+        gameAreaCtx.shadowBlur = 18;
+        gameAreaCtx.beginPath();
+        gameAreaCtx.arc(port.x, port.y, 12 + progress * 26, 0, Math.PI * 2);
+        gameAreaCtx.stroke();
+        gameAreaCtx.restore();
+      }
+    }
   });
 }
 
 function drawRepairStatus() {
+  const allRepaired = repairedConnections.size === repairModules.length;
   gameAreaCtx.fillStyle = "rgba(5, 11, 24, 0.82)";
-  gameAreaCtx.fillRect(-135, -172, 270, 24);
-  gameAreaCtx.strokeStyle = "rgba(73, 215, 255, 0.28)";
+  gameAreaCtx.fillRect(allRepaired ? -150 : -135, -172, allRepaired ? 300 : 270, 24);
+  gameAreaCtx.strokeStyle = allRepaired ? "#65f5a6" : "rgba(73, 215, 255, 0.28)";
   gameAreaCtx.lineWidth = 1;
-  gameAreaCtx.strokeRect(-135, -172, 270, 24);
-  gameAreaCtx.fillStyle = repairedConnections.size === repairModules.length ? "#65f5a6" : "#49d7ff";
-  gameAreaCtx.font = "700 10px Consolas, monospace";
+  gameAreaCtx.strokeRect(allRepaired ? -150 : -135, -172, allRepaired ? 300 : 270, 24);
+  gameAreaCtx.fillStyle = allRepaired ? "#65f5a6" : "#49d7ff";
+  gameAreaCtx.font = allRepaired ? "800 13px Consolas, monospace" : "700 10px Consolas, monospace";
   gameAreaCtx.textAlign = "center";
-  gameAreaCtx.fillText(repairStatus, 0, -156);
+  gameAreaCtx.fillText(allRepaired ? "CIRCUIT REPAIRED" : repairStatus, 0, -156);
+
+  if (repairWarning) {
+    gameAreaCtx.fillStyle = "#ffad66";
+    gameAreaCtx.font = "700 9px Consolas, monospace";
+    gameAreaCtx.fillText(repairWarning, 0, -138);
+  }
 }
 
 function drawDamagedConnectionModules() {
@@ -415,10 +454,10 @@ function drawDamagedConnectionModules() {
     const selected = selectedRepair === module.id;
 
     // External connection module
-    gameAreaCtx.fillStyle = "#0b1830";
-    gameAreaCtx.strokeStyle = module.color;
+    gameAreaCtx.fillStyle = repaired ? "#123d31" : "#0b1830";
+    gameAreaCtx.strokeStyle = repaired ? "#65f5a6" : module.color;
     gameAreaCtx.lineWidth = 3;
-    gameAreaCtx.shadowColor = module.color;
+    gameAreaCtx.shadowColor = repaired ? "#65f5a6" : module.color;
     gameAreaCtx.shadowBlur = 14;
     gameAreaCtx.beginPath();
     gameAreaCtx.roundRect(-18, -18, 36, 36, 7);
@@ -441,7 +480,7 @@ function drawDamagedConnectionModules() {
     gameAreaCtx.fill();
 
     gameAreaCtx.shadowBlur = 0;
-    gameAreaCtx.fillStyle = module.color;
+    gameAreaCtx.fillStyle = repaired ? "#65f5a6" : module.color;
     gameAreaCtx.font = "700 9px Consolas, monospace";
     gameAreaCtx.textAlign = "center";
     gameAreaCtx.fillText(module.id, 0, 31);
@@ -461,8 +500,8 @@ function drawDamagedConnectionModules() {
     }
     gameAreaCtx.stroke();
 
-    gameAreaCtx.fillStyle = "#071020";
-    gameAreaCtx.strokeStyle = module.color;
+    gameAreaCtx.fillStyle = repaired ? "#123d31" : "#071020";
+    gameAreaCtx.strokeStyle = repaired ? "#65f5a6" : module.color;
     gameAreaCtx.beginPath();
     gameAreaCtx.arc(module.x < 0 ? -83 : 84, module.wireY - 3, 8, 0, Math.PI * 2);
     gameAreaCtx.fill();
@@ -630,6 +669,15 @@ gameAreaCanvas.addEventListener("pointerdown", event => {
   const machineY = gameAreaCanvas.height * 0.58;
   const localPoint = { x: point.x - machineX, y: point.y - machineY };
 
+  const clickedRepairedModule = repairModules.find(module =>
+    repairedConnections.has(module.id) &&
+    Math.hypot(localPoint.x - module.x, localPoint.y - module.y) <= 27
+  );
+  if (clickedRepairedModule) {
+    showRepairWarning(`${clickedRepairedModule.id} is already repaired`);
+    return;
+  }
+
   const clickedModule = repairModules.find(module => {
     return !repairedConnections.has(module.id) &&
       Math.hypot(localPoint.x - module.x, localPoint.y - module.y) <= 27;
@@ -642,20 +690,29 @@ gameAreaCanvas.addEventListener("pointerdown", event => {
     return;
   }
 
+  const clickedPort = repairPorts.find(port =>
+    Math.hypot(localPoint.x - port.x, localPoint.y - port.y) <= 20
+  );
+  if (clickedPort && repairedConnections.has(clickedPort.id)) {
+    showRepairWarning(`${clickedPort.id} connection is already repaired`);
+    return;
+  }
+
   if (selectedRepair) {
-    const clickedPort = repairPorts.find(port =>
-      Math.hypot(localPoint.x - port.x, localPoint.y - port.y) <= 20
-    );
     if (clickedPort) {
       if (clickedPort.id === selectedRepair) {
         repairedConnections.add(selectedRepair);
-        repairEffect = { id: selectedRepair, started: performance.now() };
+        repairEffect = {
+          id: selectedRepair,
+          complete: repairedConnections.size === repairModules.length,
+          started: performance.now()
+        };
         repairStatus = repairedConnections.size === repairModules.length
-          ? "ALL CIRCUIT REPAIRS COMPLETE"
+          ? "CIRCUIT REPAIRED"
           : `${selectedRepair} REPAIRED — SELECT ANY CIRCUIT`;
         selectedRepair = null;
       } else {
-        repairStatus = `WRONG PORT — ${selectedRepair} DOES NOT MATCH`;
+        showRepairWarning(`${selectedRepair} does not match ${clickedPort.id}`);
       }
       drawGameArea();
     }
