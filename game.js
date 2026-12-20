@@ -22,9 +22,7 @@ const colors = ["#49d7ff", "#65f5a6", "#ffad66", "#d98cff", "#ffd166"];
 const levels = [
   { name: "Power Coupling", pairs: 2 },
   { name: "Sensor Network", pairs: 6 },
-  { name: "Logic Bus", pairs: 3 },
-  { name: "Cooling Grid", pairs: 4 },
-  { name: "Core Synchronization", pairs: 4 }
+  { name: "Quantum Logic Core", pairs: 8 }
 ];
 
 let levelIndex = 0;
@@ -850,12 +848,28 @@ function configureCompletionScreen(completedLevel) {
   const nextButton = document.getElementById("next-level-button");
   const replayButton = document.getElementById("play-again-button");
   if (eyebrow) eyebrow.textContent = "MISSION COMPLETE";
-  if (title) title.textContent = completedLevel === 1 ? "Level 1 Machine Restored!" : "Level 2 Machine Restored!";
-  if (subtitle) subtitle.textContent = completedLevel === 1
-    ? "Level 1 is complete. The TECH REBOOT machine core is online."
-    : "Level 2 is complete. The sensor array is fully synchronized.";
-  if (nextButton) nextButton.classList.toggle("hidden", completedLevel !== 1);
-  if (replayButton) replayButton.textContent = completedLevel === 1 ? "Replay Level 1" : "Replay Level 2";
+  if (title) {
+    title.textContent = completedLevel === 1
+      ? "Level 1 Machine Restored!"
+      : completedLevel === 2 ? "Level 2 Machine Restored!" : "Level 3 Machine Restored!";
+  }
+  if (subtitle) {
+    subtitle.textContent = completedLevel === 1
+      ? "Level 1 is complete. The TECH REBOOT machine core is online."
+      : completedLevel === 2
+        ? "Level 2 is complete. The sensor array is fully synchronized."
+        : "Level 3 is complete. The quantum logic core is stable.";
+  }
+  if (nextButton) {
+    nextButton.classList.toggle("hidden", completedLevel > 2);
+    nextButton.dataset.destination = completedLevel === 1 ? "2" : "3";
+    nextButton.textContent = completedLevel === 1 ? "Next Level" : "Next Level";
+  }
+  if (replayButton) {
+    replayButton.textContent = completedLevel === 1
+      ? "Replay Level 1"
+      : completedLevel === 2 ? "Replay Level 2" : "Replay Level 3";
+  }
 }
 
 function makeLevel(index) {
@@ -873,6 +887,9 @@ function makeLevel(index) {
     if (index === 1) {
       leftYs.push(72 + spacing * i + (i % 2 === 0 ? 0 : 18));
       rightYs.push(90 + spacing * i - (i % 2 === 0 ? 8 : 18));
+    } else if (index === 2) {
+      leftYs.push(82 + spacing * i + (i % 3 === 0 ? 22 : i % 3 === 1 ? -12 : 8));
+      rightYs.push(74 + spacing * i + (i % 3 === 0 ? -10 : i % 3 === 1 ? 18 : 2));
     } else {
       leftYs.push(75 + spacing * i + spacing / 2);
       rightYs.push(75 + spacing * i + spacing / 2);
@@ -893,9 +910,13 @@ function makeLevel(index) {
   progressBar.style.width = index === 0 ? "100%" : "100%";
   statusText.textContent = index === 1
     ? "Drag each left sensor connector to its matching numbered right port."
-    : "Connect matching components to restore the machine.";
+    : index === 2
+      ? "Restore the quantum routes: match every numbered connector without crossing the core."
+      : "Connect matching components to restore the machine.";
   const level2Mission = document.getElementById("level2-mission");
   if (level2Mission) level2Mission.classList.toggle("hidden", index !== 1);
+  const level3Mission = document.getElementById("level3-mission");
+  if (level3Mission) level3Mission.classList.toggle("hidden", index !== 2);
   updateGameplayPanel();
   draw();
 }
@@ -913,12 +934,24 @@ function drawMachineBackground() {
     ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(canvas.width, y); ctx.stroke();
   }
 
-  ctx.fillStyle = levelIndex === 1 ? "#1a1838" : "#0d2038";
-  ctx.strokeStyle = levelIndex === 1 ? "rgba(173,102,255,0.35)" : "rgba(73,215,255,0.22)";
+  ctx.fillStyle = levelIndex === 2 ? "#24131f" : levelIndex === 1 ? "#1a1838" : "#0d2038";
+  ctx.strokeStyle = levelIndex === 2 ? "rgba(255,173,102,0.48)" : levelIndex === 1 ? "rgba(173,102,255,0.35)" : "rgba(73,215,255,0.22)";
   ctx.lineWidth = 2;
-  ctx.fillRect(levelIndex === 1 ? 360 : 335, levelIndex === 1 ? 170 : 145, levelIndex === 1 ? 240 : 290, levelIndex === 1 ? 200 : 250);
-  ctx.strokeRect(levelIndex === 1 ? 360 : 335, levelIndex === 1 ? 170 : 145, levelIndex === 1 ? 240 : 290, levelIndex === 1 ? 200 : 250);
-  if (levelIndex === 1) {
+  ctx.fillRect(levelIndex >= 1 ? 360 : 335, levelIndex >= 1 ? 170 : 145, levelIndex >= 1 ? 240 : 290, levelIndex >= 1 ? 200 : 250);
+  ctx.strokeRect(levelIndex >= 1 ? 360 : 335, levelIndex >= 1 ? 170 : 145, levelIndex >= 1 ? 240 : 290, levelIndex >= 1 ? 200 : 250);
+  if (levelIndex === 2) {
+    ctx.save();
+    ctx.translate(480, 270);
+    ctx.rotate(Math.PI / 4);
+    ctx.strokeStyle = "rgba(255,173,102,0.55)";
+    ctx.lineWidth = 4;
+    ctx.strokeRect(-58, -58, 116, 116);
+    ctx.strokeStyle = "rgba(217,140,255,0.45)";
+    ctx.beginPath();
+    ctx.arc(0, 0, 42, 0, Math.PI * 2);
+    ctx.stroke();
+    ctx.restore();
+  } else if (levelIndex === 1) {
     ctx.strokeStyle = "rgba(173,102,255,0.38)";
     for (let i = 0; i < 5; i++) {
       ctx.beginPath();
@@ -929,12 +962,12 @@ function drawMachineBackground() {
   }
   ctx.fillStyle = "#49d7ff";
   ctx.globalAlpha = 0.55;
-  ctx.fillRect(levelIndex === 1 ? 420 : 395, levelIndex === 1 ? 137 : 112, levelIndex === 1 ? 120 : 170, 8);
+  ctx.fillRect(levelIndex >= 1 ? 420 : 395, levelIndex >= 1 ? 137 : 112, levelIndex >= 1 ? 120 : 170, 8);
   ctx.globalAlpha = 1;
   ctx.font = "700 14px Segoe UI";
   ctx.fillStyle = "#91a9bf";
   ctx.textAlign = "center";
-  ctx.fillText(levelIndex === 1 ? "SENSOR ARRAY // L2" : "DAMAGED MACHINE CORE", 480, 290);
+  ctx.fillText(levelIndex === 2 ? "QUANTUM CORE // L3" : levelIndex === 1 ? "SENSOR ARRAY // L2" : "DAMAGED MACHINE CORE", 480, 290);
   ctx.fillStyle = "#1a3552";
   ctx.fillRect(420, 310, 120, 48);
   ctx.strokeStyle = "#49d7ff";
@@ -1051,15 +1084,18 @@ canvas.addEventListener("pointerup", event => {
       if (wires.length === levels[levelIndex].pairs) {
         completed = true;
         stopCountdown();
-        statusText.textContent = levelIndex === 1
-          ? "Level 2 complete! Sensor array synchronized."
-          : "Level complete!";
+        statusText.textContent = levelIndex === 2
+          ? "Level 3 complete! Quantum core stabilized."
+          : levelIndex === 1
+            ? "Level 2 complete! Sensor array synchronized."
+            : "Level complete!";
         draw();
         window.setTimeout(() => {
-          const timeTaken = levelIndex === 1 ? 150 - remainingTime : 0;
+          const duration = levelIndex === 2 ? 120 : levelIndex === 1 ? 150 : 0;
+          const timeTaken = duration - remainingTime;
           if (completeScoreText) completeScoreText.textContent = String(score);
           if (completeTimeText) completeTimeText.textContent = formatTime(timeTaken);
-          configureCompletionScreen(levelIndex === 1 ? 2 : levelIndex + 1);
+          configureCompletionScreen(levelIndex + 1);
           showScreen("complete");
         }, 900);
       }
@@ -1083,16 +1119,23 @@ document.getElementById("back-menu-button").addEventListener("click", () => {
   showScreen("start");
 });
 
-document.getElementById("restart-button").addEventListener("click", () => makeLevel(levelIndex));
+document.getElementById("restart-button").addEventListener("click", () => {
+  wires = [];
+  activeWire = null;
+  completed = false;
+  if (levelIndex === 1 || levelIndex === 2) startCountdown(levelIndex === 2 ? 120 : 150);
+  makeLevel(levelIndex);
+});
 
 document.getElementById("play-again-button").addEventListener("click", () => {
-  if (levelIndex === 1) {
+  if (levelIndex === 1 || levelIndex === 2) {
+    const duration = levelIndex === 2 ? 120 : 150;
     stopCountdown();
     wires = [];
     activeWire = null;
     completed = false;
-    startCountdown(150);
-    makeLevel(1);
+    startCountdown(duration);
+    makeLevel(levelIndex);
     showScreen("game");
   } else {
     levelIndex = 0;
@@ -1104,12 +1147,14 @@ document.getElementById("play-again-button").addEventListener("click", () => {
 document.getElementById("complete-menu-button").addEventListener("click", () => showScreen("start"));
 
 document.getElementById("next-level-button").addEventListener("click", () => {
-  levelIndex = 1;
+  const destination = Number(document.getElementById("next-level-button").dataset.destination || "2");
+  levelIndex = destination - 1;
   wires = [];
   activeWire = null;
   completed = false;
-  startCountdown(150);
-  makeLevel(1);
+  const duration = levelIndex === 2 ? 120 : 150;
+  startCountdown(duration);
+  makeLevel(levelIndex);
   showScreen("game");
 });
 
