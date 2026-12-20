@@ -20,10 +20,10 @@ const statusText = document.getElementById("status-text");
 const colors = ["#49d7ff", "#65f5a6", "#ffad66", "#d98cff", "#ffd166"];
 
 const levels = [
-  { name: "Power Coupling", pairs: 2 },
-  { name: "Sensor Network", pairs: 6 },
-  { name: "Quantum Logic Core", pairs: 8 },
-  { name: "Nova Fusion Grid", pairs: 10 },
+  { name: "Power Coupling", pairs: 4 },
+  { name: "Sensor Network", pairs: 5 },
+  { name: "Quantum Logic Core", pairs: 7 },
+  { name: "Nova Fusion Grid", pairs: 9 },
   { name: "Aetherion Crown", pairs: 12 }
 ];
 
@@ -91,6 +91,14 @@ function formatTime(seconds) {
   const minutes = Math.floor(seconds / 60);
   const secs = seconds % 60;
   return `${String(minutes).padStart(2, "0")}:${String(secs).padStart(2, "0")}`;
+}
+
+function getLevelDuration(index) {
+  if (index === 0) return 180;
+  if (index === 1) return 165;
+  if (index === 2) return 135;
+  if (index === 3) return 105;
+  return 75;
 }
 
 function updateGameplayPanel() {
@@ -940,7 +948,7 @@ function makeLevel(index) {
       : index === 2
         ? "Restore the quantum routes: match every numbered connector without crossing the core."
         : index === 3
-          ? "Stabilize the nova grid: route all 10 connectors through the alternating fusion layout."
+          ? "Stabilize the nova grid: route all 9 connectors through the alternating fusion layout."
           : "Connect matching components to restore the machine.";
   const level2Mission = document.getElementById("level2-mission");
   if (level2Mission) level2Mission.classList.toggle("hidden", index !== 1);
@@ -1202,7 +1210,7 @@ canvas.addEventListener("pointerup", event => {
                 : "Level complete!";
         draw();
         window.setTimeout(() => {
-          const duration = levelIndex === 4 ? 90 : levelIndex === 3 ? 105 : levelIndex === 2 ? 120 : levelIndex === 1 ? 150 : 0;
+          const duration = getLevelDuration(levelIndex);
           const timeTaken = duration - remainingTime;
           if (completeScoreText) completeScoreText.textContent = String(score);
           if (completeTimeText) completeTimeText.textContent = formatTime(timeTaken);
@@ -1235,14 +1243,14 @@ document.getElementById("restart-button").addEventListener("click", () => {
   activeWire = null;
   completed = false;
   if (levelIndex >= 1) {
-    startCountdown(levelIndex === 4 ? 90 : levelIndex === 3 ? 105 : levelIndex === 2 ? 120 : 150);
+    startCountdown(getLevelDuration(levelIndex));
   }
   makeLevel(levelIndex);
 });
 
 document.getElementById("play-again-button").addEventListener("click", () => {
   if (levelIndex >= 1) {
-    const duration = levelIndex === 4 ? 90 : levelIndex === 3 ? 105 : levelIndex === 2 ? 120 : 150;
+    const duration = getLevelDuration(levelIndex);
     stopCountdown();
     wires = [];
     activeWire = null;
@@ -1265,7 +1273,7 @@ document.getElementById("next-level-button").addEventListener("click", () => {
   wires = [];
   activeWire = null;
   completed = false;
-  const duration = levelIndex === 4 ? 90 : levelIndex === 3 ? 105 : levelIndex === 2 ? 120 : 150;
+  const duration = getLevelDuration(levelIndex);
   startCountdown(duration);
   makeLevel(levelIndex);
   showScreen("game");
