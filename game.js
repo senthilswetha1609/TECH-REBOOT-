@@ -174,6 +174,57 @@ const completeScoreText = document.getElementById("complete-score");
 const completeTimeText = document.getElementById("complete-time");
 let level1Completed = false;
 let level5EffectsFrame = null;
+let levelCompleteStarted = null;
+let repairParticles = [];
+
+function spawnRepairParticles(x, y, color) {
+  for (let i = 0; i < 14; i++) {
+    const angle = (Math.PI * 2 * i) / 14 + Math.random() * 0.18;
+    const speed = 35 + Math.random() * 75;
+    repairParticles.push({
+      x, y,
+      vx: Math.cos(angle) * speed,
+      vy: Math.sin(angle) * speed,
+      life: 0.55 + Math.random() * 0.35,
+      age: 0,
+      size: 1.5 + Math.random() * 2.5,
+      color
+    });
+  }
+  startRepairParticleAnimation();
+}
+
+let repairParticleFrame = null;
+let repairParticleLastTime = null;
+
+function startRepairParticleAnimation() {
+  if (repairParticleFrame !== null) return;
+  repairParticleLastTime = null;
+  const animateParticles = time => {
+    if (paused) {
+      repairParticleFrame = requestAnimationFrame(animateParticles);
+      return;
+    }
+    if (repairParticleLastTime === null) repairParticleLastTime = time;
+    const delta = Math.min(0.04, (time - repairParticleLastTime) / 1000);
+    repairParticleLastTime = time;
+    repairParticles.forEach(particle => {
+      particle.age += delta;
+      particle.x += particle.vx * delta;
+      particle.y += particle.vy * delta;
+      particle.vy += 22 * delta;
+    });
+    repairParticles = repairParticles.filter(particle => particle.age < particle.life);
+    draw();
+    if (repairParticles.length) {
+      repairParticleFrame = requestAnimationFrame(animateParticles);
+    } else {
+      repairParticleFrame = null;
+      repairParticleLastTime = null;
+    }
+  };
+  repairParticleFrame = requestAnimationFrame(animateParticles);
+}
 
 function formatTime(seconds) {
   const minutes = Math.floor(seconds / 60);
@@ -758,11 +809,24 @@ function drawRepairStatus() {
 }
 
 function drawDamagedConnectionModules() {
+  const damagePulse = 10 + (Math.sin(performance.now() / 260) + 1) * 5;
   repairModules.forEach((module, index) => {
     gameAreaCtx.save();
     gameAreaCtx.translate(module.x, module.y);
     const repaired = repairedConnections.has(module.id);
     const selected = selectedRepair === module.id;
+    if (!repaired) {
+      gameAreaCtx.save();
+      gameAreaCtx.globalAlpha = 0.3;
+      gameAreaCtx.strokeStyle = module.color;
+      gameAreaCtx.lineWidth = 2;
+      gameAreaCtx.shadowColor = module.color;
+      gameAreaCtx.shadowBlur = damagePulse;
+      gameAreaCtx.beginPath();
+      gameAreaCtx.roundRect(-31, -21, 62, 42, 10);
+      gameAreaCtx.stroke();
+      gameAreaCtx.restore();
+    }
 
     // External connection module
     gameAreaCtx.fillStyle = repaired ? "#123d31" : "#0b1830";
@@ -832,9 +896,20 @@ function drawTechnician(x, y) {
   gameAreaCtx.translate(x, y);
   gameAreaCtx.scale(scale, scale);
 
+  const glowPulse = 18 + Math.sin(performance.now() / 280) * 5;
+  gameAreaCtx.save();
+  gameAreaCtx.globalAlpha = 0.16;
+  gameAreaCtx.fillStyle = "#49d7ff";
+  gameAreaCtx.shadowColor = "#49d7ff";
+  gameAreaCtx.shadowBlur = glowPulse;
+  gameAreaCtx.beginPath();
+  gameAreaCtx.ellipse(0, 0, 66, 95, 0, 0, Math.PI * 2);
+  gameAreaCtx.fill();
+  gameAreaCtx.restore();
+
   gameAreaCtx.fillStyle = "rgba(73, 215, 255, 0.12)";
   gameAreaCtx.shadowColor = "#49d7ff";
-  gameAreaCtx.shadowBlur = 26;
+  gameAreaCtx.shadowBlur = glowPulse;
   gameAreaCtx.beginPath();
   gameAreaCtx.ellipse(0, 84, 52, 13, 0, 0, Math.PI * 2);
   gameAreaCtx.fill();
@@ -1045,6 +1120,7 @@ gameAreaCanvas.addEventListener("pointerdown", event => {
 function completeLevel1() {
   if (level1Completed) return;
   level1Completed = true;
+  levelCompleteStarted = performance.now();
   stopCountdown();
   selectedRepair = null;
   const timeTaken = GAME_DURATION_SECONDS - remainingTime;
@@ -1348,6 +1424,38 @@ function draw() {
   }
 
   nodes.forEach(drawNode);
+  repairParticles.forEach(particle => {
+    const alpha = 1 - particle.age / particle.life;
+    ctx.save();
+    ctx.globalAlpha = alpha;
+    ctx.fillStyle = particle.color;
+    ctx.shadowColor = particle.color;
+    ctx.shadowBlur = 12;
+    ctx.beginPath();
+    ctx.arc(particle.x, particle.y, particle.size, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.restore();
+  });
+
+  if (levelCompleteStarted) {
+    const age = performance.now() - levelCompleteStarted;
+    if (age < 1400) {
+      const progress = age / 1400;
+      ctx.save();
+      ctx.translate(480, 270);
+      ctx.globalAlpha = 1 - progress;
+      ctx.strokeStyle = "#65f5a6";
+      ctx.lineWidth = 5;
+      ctx.shadowColor = "#65f5a6";
+      ctx.shadowBlur = 28;
+      ctx.beginPath();
+      ctx.arc(0, 0, 35 + progress * 210, 0, Math.PI * 2);
+      ctx.stroke();
+      ctx.restore();
+    } else {
+      levelCompleteStarted = null;
+    }
+  }
 }
 
 function canvasPoint(event) {
@@ -1405,6 +1513,8 @@ canvas.addEventListener("pointerup", event => {
       statusText.textContent = "Connection secured.";
       if (wires.length === levels[levelIndex].pairs) {
         completed = true;
+        levelCompleteStarted = performance.now();
+        spawnRepairParticles(480, 270, "#65f5a6");
         stopCountdown();
         stopLevel5Effects();
         statusText.textContent = levelIndex === 4

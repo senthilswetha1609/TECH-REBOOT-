@@ -96,16 +96,19 @@ body {
 .screen {
   width: min(1100px, 100%);
   opacity: 0;
-  transform: translateY(14px) scale(0.992);
-  transition: opacity 360ms ease, transform 360ms ease;
+  transform: translateY(18px) scale(0.985);
+  filter: blur(5px);
+  transition: opacity 480ms cubic-bezier(.2,.8,.2,1), transform 480ms cubic-bezier(.2,.8,.2,1), filter 480ms ease;
 }
 .screen.screen-active {
   opacity: 1;
   transform: translateY(0) scale(1);
+  filter: blur(0);
 }
 .screen.screen-leaving {
   opacity: 0;
   transform: translateY(-10px) scale(0.992);
+  filter: blur(3px);
 }
 .hidden { display: none !important; }
 
@@ -158,12 +161,37 @@ body {
     rgba(7, 17, 31, 0.96) !important;
   background-size: auto, 28px 28px, 28px 28px, auto;
   box-shadow: 0 0 70px rgba(217, 140, 255, 0.28), inset 0 0 90px rgba(217, 140, 255, 0.08) !important;
-  animation: victory-pulse 2.4s ease-in-out infinite alternate;
+  animation: victory-pulse 1.8s ease-in-out infinite alternate, victory-arrival 900ms cubic-bezier(.2,.8,.2,1);
 }
+
+.final-victory::before,
+.final-victory::after {
+  content: "";
+  position: absolute;
+  width: 190px;
+  height: 190px;
+  border: 2px solid rgba(217, 140, 255, 0.42);
+  border-radius: 50%;
+  pointer-events: none;
+  animation: victory-orbit 3.2s linear infinite;
+  box-shadow: 0 0 28px rgba(217, 140, 255, 0.32), inset 0 0 28px rgba(217, 140, 255, 0.16);
+}
+
+.final-victory::before { left: -70px; bottom: -70px; }
+.final-victory::after { right: -70px; top: -70px; animation-direction: reverse; }
 
 @keyframes victory-pulse {
   from { filter: brightness(1); }
   to { filter: brightness(1.14); }
+}
+
+@keyframes victory-arrival {
+  from { opacity: 0; transform: scale(0.82) translateY(28px); filter: blur(8px) brightness(1.6); }
+  to { opacity: 1; transform: scale(1) translateY(0); filter: blur(0) brightness(1); }
+}
+
+@keyframes victory-orbit {
+  to { transform: rotate(360deg) scale(1.12); }
 }
 
 .welcome-screen {
