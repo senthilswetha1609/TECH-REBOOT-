@@ -22,7 +22,8 @@ const colors = ["#49d7ff", "#65f5a6", "#ffad66", "#d98cff", "#ffd166"];
 const levels = [
   { name: "Power Coupling", pairs: 2 },
   { name: "Sensor Network", pairs: 6 },
-  { name: "Quantum Logic Core", pairs: 8 }
+  { name: "Quantum Logic Core", pairs: 8 },
+  { name: "Nova Fusion Grid", pairs: 10 }
 ];
 
 let levelIndex = 0;
@@ -851,24 +852,30 @@ function configureCompletionScreen(completedLevel) {
   if (title) {
     title.textContent = completedLevel === 1
       ? "Level 1 Machine Restored!"
-      : completedLevel === 2 ? "Level 2 Machine Restored!" : "Level 3 Machine Restored!";
+      : completedLevel === 2
+        ? "Level 2 Machine Restored!"
+        : completedLevel === 3 ? "Level 3 Machine Restored!" : "Level 4 Machine Restored!";
   }
   if (subtitle) {
     subtitle.textContent = completedLevel === 1
       ? "Level 1 is complete. The TECH REBOOT machine core is online."
       : completedLevel === 2
         ? "Level 2 is complete. The sensor array is fully synchronized."
-        : "Level 3 is complete. The quantum logic core is stable.";
+        : completedLevel === 3
+          ? "Level 3 is complete. The quantum logic core is stable."
+          : "Level 4 is complete. The nova fusion grid is stable.";
   }
   if (nextButton) {
-    nextButton.classList.toggle("hidden", completedLevel > 2);
-    nextButton.dataset.destination = completedLevel === 1 ? "2" : "3";
-    nextButton.textContent = completedLevel === 1 ? "Next Level" : "Next Level";
+    nextButton.classList.toggle("hidden", completedLevel >= 4);
+    nextButton.dataset.destination = String(completedLevel + 1);
+    nextButton.textContent = "Next Level";
   }
   if (replayButton) {
     replayButton.textContent = completedLevel === 1
       ? "Replay Level 1"
-      : completedLevel === 2 ? "Replay Level 2" : "Replay Level 3";
+      : completedLevel === 2
+        ? "Replay Level 2"
+        : completedLevel === 3 ? "Replay Level 3" : "Replay Level 4";
   }
 }
 
@@ -890,6 +897,9 @@ function makeLevel(index) {
     } else if (index === 2) {
       leftYs.push(82 + spacing * i + (i % 3 === 0 ? 22 : i % 3 === 1 ? -12 : 8));
       rightYs.push(74 + spacing * i + (i % 3 === 0 ? -10 : i % 3 === 1 ? 18 : 2));
+    } else if (index === 3) {
+      leftYs.push(67 + spacing * i + (i % 2 === 0 ? 14 : -8));
+      rightYs.push(82 + spacing * i + (i % 2 === 0 ? -16 : 12));
     } else {
       leftYs.push(75 + spacing * i + spacing / 2);
       rightYs.push(75 + spacing * i + spacing / 2);
@@ -912,11 +922,15 @@ function makeLevel(index) {
     ? "Drag each left sensor connector to its matching numbered right port."
     : index === 2
       ? "Restore the quantum routes: match every numbered connector without crossing the core."
-      : "Connect matching components to restore the machine.";
+      : index === 3
+        ? "Stabilize the nova grid: route all 10 connectors through the alternating fusion layout."
+        : "Connect matching components to restore the machine.";
   const level2Mission = document.getElementById("level2-mission");
   if (level2Mission) level2Mission.classList.toggle("hidden", index !== 1);
   const level3Mission = document.getElementById("level3-mission");
   if (level3Mission) level3Mission.classList.toggle("hidden", index !== 2);
+  const level4Mission = document.getElementById("level4-mission");
+  if (level4Mission) level4Mission.classList.toggle("hidden", index !== 3);
   updateGameplayPanel();
   draw();
 }
@@ -934,12 +948,35 @@ function drawMachineBackground() {
     ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(canvas.width, y); ctx.stroke();
   }
 
-  ctx.fillStyle = levelIndex === 2 ? "#24131f" : levelIndex === 1 ? "#1a1838" : "#0d2038";
-  ctx.strokeStyle = levelIndex === 2 ? "rgba(255,173,102,0.48)" : levelIndex === 1 ? "rgba(173,102,255,0.35)" : "rgba(73,215,255,0.22)";
+  ctx.fillStyle = levelIndex === 3 ? "#17251f" : levelIndex === 2 ? "#24131f" : levelIndex === 1 ? "#1a1838" : "#0d2038";
+  ctx.strokeStyle = levelIndex === 3 ? "rgba(101,245,166,0.58)" : levelIndex === 2 ? "rgba(255,173,102,0.48)" : levelIndex === 1 ? "rgba(173,102,255,0.35)" : "rgba(73,215,255,0.22)";
   ctx.lineWidth = 2;
   ctx.fillRect(levelIndex >= 1 ? 360 : 335, levelIndex >= 1 ? 170 : 145, levelIndex >= 1 ? 240 : 290, levelIndex >= 1 ? 200 : 250);
   ctx.strokeRect(levelIndex >= 1 ? 360 : 335, levelIndex >= 1 ? 170 : 145, levelIndex >= 1 ? 240 : 290, levelIndex >= 1 ? 200 : 250);
-  if (levelIndex === 2) {
+  if (levelIndex === 3) {
+    ctx.save();
+    ctx.translate(480, 270);
+    ctx.strokeStyle = "rgba(101,245,166,0.65)";
+    ctx.lineWidth = 3;
+    for (let i = 0; i < 6; i++) {
+      ctx.save();
+      ctx.rotate((Math.PI * 2 * i) / 6);
+      ctx.beginPath();
+      ctx.moveTo(25, 0);
+      ctx.lineTo(78, 0);
+      ctx.stroke();
+      ctx.restore();
+    }
+    ctx.fillStyle = "rgba(101,245,166,0.18)";
+    ctx.beginPath();
+    ctx.arc(0, 0, 28, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.strokeStyle = "#65f5a6";
+    ctx.beginPath();
+    ctx.arc(0, 0, 28, 0, Math.PI * 2);
+    ctx.stroke();
+    ctx.restore();
+  } else if (levelIndex === 2) {
     ctx.save();
     ctx.translate(480, 270);
     ctx.rotate(Math.PI / 4);
@@ -967,7 +1004,7 @@ function drawMachineBackground() {
   ctx.font = "700 14px Segoe UI";
   ctx.fillStyle = "#91a9bf";
   ctx.textAlign = "center";
-  ctx.fillText(levelIndex === 2 ? "QUANTUM CORE // L3" : levelIndex === 1 ? "SENSOR ARRAY // L2" : "DAMAGED MACHINE CORE", 480, 290);
+  ctx.fillText(levelIndex === 3 ? "NOVA FUSION GRID // L4" : levelIndex === 2 ? "QUANTUM CORE // L3" : levelIndex === 1 ? "SENSOR ARRAY // L2" : "DAMAGED MACHINE CORE", 480, 290);
   ctx.fillStyle = "#1a3552";
   ctx.fillRect(420, 310, 120, 48);
   ctx.strokeStyle = "#49d7ff";
@@ -1084,14 +1121,16 @@ canvas.addEventListener("pointerup", event => {
       if (wires.length === levels[levelIndex].pairs) {
         completed = true;
         stopCountdown();
-        statusText.textContent = levelIndex === 2
-          ? "Level 3 complete! Quantum core stabilized."
-          : levelIndex === 1
-            ? "Level 2 complete! Sensor array synchronized."
-            : "Level complete!";
+        statusText.textContent = levelIndex === 3
+          ? "Level 4 complete! Nova fusion grid balanced."
+          : levelIndex === 2
+            ? "Level 3 complete! Quantum core stabilized."
+            : levelIndex === 1
+              ? "Level 2 complete! Sensor array synchronized."
+              : "Level complete!";
         draw();
         window.setTimeout(() => {
-          const duration = levelIndex === 2 ? 120 : levelIndex === 1 ? 150 : 0;
+          const duration = levelIndex === 3 ? 105 : levelIndex === 2 ? 120 : levelIndex === 1 ? 150 : 0;
           const timeTaken = duration - remainingTime;
           if (completeScoreText) completeScoreText.textContent = String(score);
           if (completeTimeText) completeTimeText.textContent = formatTime(timeTaken);
@@ -1123,13 +1162,15 @@ document.getElementById("restart-button").addEventListener("click", () => {
   wires = [];
   activeWire = null;
   completed = false;
-  if (levelIndex === 1 || levelIndex === 2) startCountdown(levelIndex === 2 ? 120 : 150);
+  if (levelIndex >= 1) {
+    startCountdown(levelIndex === 3 ? 105 : levelIndex === 2 ? 120 : 150);
+  }
   makeLevel(levelIndex);
 });
 
 document.getElementById("play-again-button").addEventListener("click", () => {
-  if (levelIndex === 1 || levelIndex === 2) {
-    const duration = levelIndex === 2 ? 120 : 150;
+  if (levelIndex >= 1) {
+    const duration = levelIndex === 3 ? 105 : levelIndex === 2 ? 120 : 150;
     stopCountdown();
     wires = [];
     activeWire = null;
@@ -1152,7 +1193,7 @@ document.getElementById("next-level-button").addEventListener("click", () => {
   wires = [];
   activeWire = null;
   completed = false;
-  const duration = levelIndex === 2 ? 120 : 150;
+  const duration = levelIndex === 3 ? 105 : levelIndex === 2 ? 120 : 150;
   startCountdown(duration);
   makeLevel(levelIndex);
   showScreen("game");
