@@ -11,6 +11,18 @@
     <button id="sound-toggle" class="sound-toggle" type="button" aria-pressed="true" title="Turn sound off">
       <span aria-hidden="true">♪</span> SOUND ON
     </button>
+    <button id="pause-button" class="pause-button hidden" type="button" aria-label="Pause gameplay">Ⅱ PAUSE</button>
+    <section id="pause-screen" class="pause-screen hidden" role="dialog" aria-modal="true" aria-labelledby="pause-title">
+      <div class="pause-panel">
+        <p class="eyebrow">SYSTEM HOLD</p>
+        <h1 id="pause-title">GAME PAUSED</h1>
+        <p>The mission timer and gameplay animation are frozen.</p>
+        <div class="completion-actions">
+          <button id="resume-button" class="primary-button" type="button">Resume</button>
+          <button id="pause-menu-button" class="secondary-button" type="button">Back to Main Menu</button>
+        </div>
+      </div>
+    </section>
     <section id="start-screen" class="screen start-screen" aria-labelledby="game-title">
       <div class="circuit-background" aria-hidden="true">
         <span class="circuit circuit-one"></span>

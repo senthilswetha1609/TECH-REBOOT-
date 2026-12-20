@@ -155,6 +155,8 @@ const GAME_DURATION_SECONDS = 180;
 let remainingTime = GAME_DURATION_SECONDS;
 let timerInterval = null;
 let timeUp = false;
+let paused = false;
+let countdownRunning = false;
 
 const welcomeLevelText = document.getElementById("welcome-level");
 const welcomeScoreText = document.getElementById("welcome-score");
@@ -246,6 +248,7 @@ function stopCountdown() {
     window.clearInterval(timerInterval);
     timerInterval = null;
   }
+  countdownRunning = false;
 }
 
 function startCountdown(duration = GAME_DURATION_SECONDS) {
@@ -255,7 +258,29 @@ function startCountdown(duration = GAME_DURATION_SECONDS) {
   if (welcomeTimeUpMessage) welcomeTimeUpMessage.classList.add("hidden");
   if (levelTimeUpMessage) levelTimeUpMessage.classList.add("hidden");
   updateGameplayPanel();
+  countdownRunning = true;
   timerInterval = window.setInterval(() => {
+    if (paused) return;
+    remainingTime = Math.max(0, remainingTime - 1);
+    updateGameplayPanel();
+    if (remainingTime === 0) {
+      stopCountdown();
+      timeUp = true;
+      if (welcomeTimeUpMessage) welcomeTimeUpMessage.classList.remove("hidden");
+      if (levelTimeUpMessage) levelTimeUpMessage.classList.remove("hidden");
+      pressedKeys.clear();
+      if ((levelIndex === 0 && !level1Completed) || (levelIndex > 0 && !completed)) {
+        missionFailed();
+      }
+    }
+  }, 1000);
+}
+
+function resumeCountdown() {
+  if (paused || countdownRunning || remainingTime <= 0) return;
+  countdownRunning = true;
+  timerInterval = window.setInterval(() => {
+    if (paused) return;
     remainingTime = Math.max(0, remainingTime - 1);
     updateGameplayPanel();
     if (remainingTime === 0) {
@@ -347,6 +372,10 @@ function updateTechnician(deltaTime) {
 }
 
 function animateGameArea(time) {
+  if (paused) {
+    gameAreaAnimationFrame = null;
+    return;
+  }
   if (screens.welcome.classList.contains("hidden")) {
     gameAreaAnimationFrame = null;
     lastGameAreaTime = null;
@@ -362,10 +391,41 @@ function animateGameArea(time) {
 }
 
 function startGameAreaAnimation() {
-  if (gameAreaAnimationFrame === null) {
+  if (!paused && gameAreaAnimationFrame === null) {
     lastGameAreaTime = null;
     gameAreaAnimationFrame = requestAnimationFrame(animateGameArea);
   }
+}
+
+function pauseGame() {
+  if (paused) return;
+  paused = true;
+  stopCountdown();
+  pressedKeys.clear();
+  if (gameAreaAnimationFrame !== null) {
+    cancelAnimationFrame(gameAreaAnimationFrame);
+    gameAreaAnimationFrame = null;
+  }
+  stopLevel5Effects();
+  const pauseScreen = document.getElementById("pause-screen");
+  if (pauseScreen) pauseScreen.classList.remove("hidden");
+  const pauseButton = document.getElementById("pause-button");
+  if (pauseButton) pauseButton.classList.add("hidden");
+  activeWire = null;
+  draw();
+}
+
+function resumeGame() {
+  if (!paused) return;
+  paused = false;
+  const pauseScreen = document.getElementById("pause-screen");
+  if (pauseScreen) pauseScreen.classList.add("hidden");
+  resumeCountdown();
+  if (!screens.welcome.classList.contains("hidden")) startGameAreaAnimation();
+  if (levelIndex === 4 && !screens.game.classList.contains("hidden")) startLevel5Effects();
+  const pauseButton = document.getElementById("pause-button");
+  if (pauseButton) pauseButton.classList.remove("hidden");
+  draw();
 }
 
 function showScreen(name) {
@@ -373,6 +433,8 @@ function showScreen(name) {
   if (name === "start") {
     updateMainMenuHighScore();
   }
+  const pauseButton = document.getElementById("pause-button");
+  if (pauseButton) pauseButton.classList.toggle("hidden", name !== "welcome" && name !== "game");
   Object.entries(screens).forEach(([key, screen]) => {
     if (key === name) {
       screen.classList.remove("hidden");
@@ -912,7 +974,7 @@ function canvasToGameArea(event) {
 }
 
 gameAreaCanvas.addEventListener("pointerdown", event => {
-  if (screens.welcome.classList.contains("hidden") || timeUp) return;
+  if (paused || screens.welcome.classList.contains("hidden") || timeUp) return;
   const point = canvasToGameArea(event);
   const machineX = gameAreaCanvas.width * 0.68;
   const machineY = gameAreaCanvas.height * 0.58;
@@ -1115,8 +1177,9 @@ function stopLevel5Effects() {
 
 function startLevel5Effects() {
   stopLevel5Effects();
+  if (paused) return;
   const animate = () => {
-    if (levelIndex === 4 && !completed) {
+    if (!paused && levelIndex === 4 && !completed) {
       draw();
       level5EffectsFrame = requestAnimationFrame(animate);
     }
@@ -1307,7 +1370,7 @@ function connectedNode(node) {
 }
 
 canvas.addEventListener("pointerdown", event => {
-  if (completed || timeUp) return;
+  if (paused || completed || timeUp) return;
   const point = canvasPoint(event);
   const node = nodeAt(point);
   if (node && node.side === "left" && !connectedNode(node)) {
@@ -1318,7 +1381,7 @@ canvas.addEventListener("pointerdown", event => {
 });
 
 canvas.addEventListener("pointermove", event => {
-  if (!activeWire) return;
+  if (paused || !activeWire) return;
   const point = canvasPoint(event);
   activeWire.x = point.x;
   activeWire.y = point.y;
@@ -1326,7 +1389,7 @@ canvas.addEventListener("pointermove", event => {
 });
 
 canvas.addEventListener("pointerup", event => {
-  if (!activeWire) return;
+  if (paused || !activeWire) return;
   const point = canvasPoint(event);
   const target = nodeAt(point);
   const start = activeWire;
@@ -1463,6 +1526,20 @@ document.getElementById("sound-toggle").addEventListener("click", () => {
   }
   updateSoundToggle();
   if (soundEnabled) playClickSound();
+});
+
+document.getElementById("pause-button").addEventListener("click", pauseGame);
+document.getElementById("resume-button").addEventListener("click", resumeGame);
+document.getElementById("pause-menu-button").addEventListener("click", () => {
+  paused = false;
+  stopCountdown();
+  stopLevel5Effects();
+  if (gameAreaAnimationFrame !== null) {
+    cancelAnimationFrame(gameAreaAnimationFrame);
+    gameAreaAnimationFrame = null;
+  }
+  document.getElementById("pause-screen").classList.add("hidden");
+  showScreen("start");
 });
 
 updateSoundToggle();

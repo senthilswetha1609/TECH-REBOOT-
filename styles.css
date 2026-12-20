@@ -51,6 +51,48 @@ body {
   border-color: rgba(145, 169, 191, 0.45);
 }
 
+.pause-button {
+  position: fixed;
+  z-index: 48;
+  top: 18px;
+  left: 18px;
+  padding: 9px 13px;
+  border: 1px solid rgba(255, 173, 102, 0.62);
+  border-radius: 999px;
+  background: rgba(4, 10, 25, 0.92);
+  color: #ffad66;
+  font: 800 0.72rem "Segoe UI", Arial, sans-serif;
+  letter-spacing: 0.1em;
+  cursor: pointer;
+  box-shadow: 0 0 18px rgba(255, 173, 102, 0.16);
+}
+
+.pause-screen {
+  position: fixed;
+  z-index: 100;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  background: rgba(2, 6, 16, 0.88);
+  backdrop-filter: blur(8px);
+}
+
+.pause-panel {
+  width: min(520px, calc(100% - 32px));
+  padding: 44px 32px;
+  border: 1px solid rgba(73, 215, 255, 0.48);
+  border-radius: 18px;
+  background: rgba(7, 17, 31, 0.98);
+  text-align: center;
+  box-shadow: 0 0 70px rgba(73, 215, 255, 0.18);
+}
+
+.pause-panel h1 {
+  margin: 8px 0 12px;
+  color: #ffad66;
+  letter-spacing: 0.08em;
+}
+
 .screen {
   width: min(1100px, 100%);
   opacity: 0;
