@@ -1067,6 +1067,7 @@ function canvasToGameArea(event) {
 
 gameAreaCanvas.addEventListener("pointerdown", event => {
   if (paused || screens.welcome.classList.contains("hidden") || timeUp) return;
+  gameAreaCanvas.setPointerCapture?.(event.pointerId);
   const point = canvasToGameArea(event);
   const machineX = gameAreaCanvas.width * 0.68;
   const machineY = gameAreaCanvas.height * 0.58;
@@ -1074,7 +1075,7 @@ gameAreaCanvas.addEventListener("pointerdown", event => {
 
   const clickedRepairedModule = repairModules.find(module =>
     repairedConnections.has(module.id) &&
-    Math.hypot(localPoint.x - module.x, localPoint.y - module.y) <= 27
+    Math.hypot(localPoint.x - module.x, localPoint.y - module.y) <= 55
   );
   if (clickedRepairedModule) {
     showRepairWarning(`${clickedRepairedModule.id} is already repaired`);
@@ -1083,7 +1084,7 @@ gameAreaCanvas.addEventListener("pointerdown", event => {
 
   const clickedModule = repairModules.find(module => {
     return !repairedConnections.has(module.id) &&
-      Math.hypot(localPoint.x - module.x, localPoint.y - module.y) <= 27;
+      Math.hypot(localPoint.x - module.x, localPoint.y - module.y) <= 55
   });
 
   if (clickedModule) {
@@ -1094,9 +1095,11 @@ gameAreaCanvas.addEventListener("pointerdown", event => {
     return;
   }
 
-  const clickedPort = repairPorts.find(port =>
-    Math.hypot(localPoint.x - port.x, localPoint.y - port.y) <= 20
-  );
+  const nearbyPorts = repairPorts
+    .map(port => ({ port, distance: Math.hypot(localPoint.x - port.x, localPoint.y - port.y) }))
+    .filter(entry => entry.distance <= 48)
+    .sort((a, b) => a.distance - b.distance);
+  const clickedPort = nearbyPorts[0]?.port;
   if (clickedPort && repairedConnections.has(clickedPort.id)) {
     showRepairWarning(`${clickedPort.id} connection is already repaired`);
     return;
