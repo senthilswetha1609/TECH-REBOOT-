@@ -63,6 +63,7 @@ let repairWarningTimeout = null;
 let score = 0;
 let levelStartScore = 0;
 let highScore = 0;
+let newHighScoreAchieved = false;
 try {
   highScore = Number(window.localStorage.getItem("techRebootHighScore")) || 0;
 } catch (error) {
@@ -138,12 +139,29 @@ function updateScoreDisplay() {
 function updateHighScore() {
   if (score > highScore) {
     highScore = score;
+    newHighScoreAchieved = true;
     try {
       window.localStorage.setItem("techRebootHighScore", String(highScore));
     } catch (error) {
       // The in-memory high score remains available if storage is blocked.
     }
   }
+  updateMainMenuHighScore();
+}
+
+function updateMainMenuHighScore() {
+  const mainMenuHighScore = document.getElementById("main-menu-high-score");
+  if (mainMenuHighScore) {
+    const value = mainMenuHighScore.querySelector("strong");
+    if (value) value.textContent = String(highScore).padStart(4, "0");
+  }
+}
+
+function showNewHighScoreMessage() {
+  ["new-high-score-message", "failed-new-high-score-message"].forEach(id => {
+    const message = document.getElementById(id);
+    if (message) message.classList.toggle("hidden", !newHighScoreAchieved);
+  });
 }
 
 function stopCountdown() {
@@ -187,6 +205,7 @@ function missionFailed() {
   if (failedScore) failedScore.textContent = String(score);
   if (failedHighScore) failedHighScore.textContent = String(highScore);
   if (failedLevel) failedLevel.textContent = String(levelIndex + 1);
+  showNewHighScoreMessage();
   showScreen("failed");
 }
 
@@ -273,6 +292,9 @@ function startGameAreaAnimation() {
 
 function showScreen(name) {
   if (name === "complete" || name === "start") stopCountdown();
+  if (name === "start") {
+    updateMainMenuHighScore();
+  }
   Object.entries(screens).forEach(([key, screen]) => {
     if (key === name) {
       screen.classList.remove("hidden");
@@ -933,6 +955,7 @@ function configureCompletionScreen(completedLevel) {
           ? "Replay Level 3"
           : completedLevel === 4 ? "Replay Level 4" : "Replay Final Level";
   }
+  showNewHighScoreMessage();
   document.getElementById("complete-screen").classList.toggle("final-victory", completedLevel === 5);
 }
 
@@ -1267,6 +1290,7 @@ canvas.addEventListener("pointerup", event => {
 
 document.getElementById("start-button").addEventListener("click", () => {
   levelIndex = 0;
+  newHighScoreAchieved = false;
   resetRepairGame();
   showScreen("welcome");
 });
@@ -1291,6 +1315,7 @@ document.getElementById("restart-button").addEventListener("click", () => {
 });
 
 document.getElementById("play-again-button").addEventListener("click", () => {
+  newHighScoreAchieved = false;
   if (levelIndex >= 1) {
     const duration = getLevelDuration(levelIndex);
     stopCountdown();
@@ -1312,6 +1337,7 @@ document.getElementById("play-again-button").addEventListener("click", () => {
 document.getElementById("complete-menu-button").addEventListener("click", () => showScreen("start"));
 
 document.getElementById("retry-level-button").addEventListener("click", () => {
+  newHighScoreAchieved = false;
   if (levelIndex === 0) {
     resetRepairGame();
     showScreen("welcome");
@@ -1332,6 +1358,7 @@ document.getElementById("failed-menu-button").addEventListener("click", () => sh
 
 document.getElementById("next-level-button").addEventListener("click", () => {
   const destination = Number(document.getElementById("next-level-button").dataset.destination || "2");
+  newHighScoreAchieved = false;
   levelStartScore = score;
   levelIndex = destination - 1;
   wires = [];
@@ -1343,4 +1370,5 @@ document.getElementById("next-level-button").addEventListener("click", () => {
   showScreen("game");
 });
 
+updateMainMenuHighScore();
 showScreen("start");

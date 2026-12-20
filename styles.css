@@ -55,6 +55,36 @@ body {
   text-shadow: 0 0 24px rgba(255, 77, 109, 0.48);
 }
 
+.main-menu-high-score {
+  margin: 2px 0 8px;
+  color: #91a9bf;
+  font-family: Consolas, "Courier New", monospace;
+  font-size: 0.78rem;
+  font-weight: 800;
+  letter-spacing: 0.16em;
+}
+
+.main-menu-high-score strong {
+  color: #65f5a6;
+  font-size: 1.05rem;
+  text-shadow: 0 0 12px rgba(101, 245, 166, 0.45);
+}
+
+.new-high-score-message {
+  margin: 10px 0 0;
+  color: #65f5a6;
+  font-family: Consolas, "Courier New", monospace;
+  font-weight: 900;
+  letter-spacing: 0.14em;
+  text-shadow: 0 0 18px rgba(101, 245, 166, 0.65);
+  animation: high-score-pulse 700ms ease-in-out infinite alternate;
+}
+
+@keyframes high-score-pulse {
+  from { transform: scale(1); }
+  to { transform: scale(1.06); }
+}
+
 .final-victory {
   border-color: rgba(217, 140, 255, 0.72) !important;
   background:
