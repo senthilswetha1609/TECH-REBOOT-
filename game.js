@@ -84,6 +84,7 @@ const gameAreaCtx = gameAreaCanvas.getContext("2d");
 
 const screens = {
   start: document.getElementById("start-screen"),
+  instructions: document.getElementById("instructions-screen"),
   welcome: document.getElementById("welcome-screen"),
   game: document.getElementById("game-screen"),
   complete: document.getElementById("complete-screen"),
@@ -1582,6 +1583,10 @@ document.getElementById("start-button").addEventListener("click", () => {
   resetRepairGame();
   showScreen("welcome");
 });
+
+document.getElementById("instructions-button").addEventListener("click", () => showScreen("instructions"));
+
+document.getElementById("instructions-back-button").addEventListener("click", () => showScreen("start"));
 
 document.getElementById("back-menu-button").addEventListener("click", () => {
   stopCountdown();
