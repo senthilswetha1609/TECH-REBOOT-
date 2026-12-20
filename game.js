@@ -403,6 +403,23 @@ window.addEventListener("keydown", event => {
 window.addEventListener("keyup", event => pressedKeys.delete(event.key.toLowerCase()));
 window.addEventListener("blur", () => pressedKeys.clear());
 
+document.querySelectorAll("[data-mobile-key]").forEach(button => {
+  const key = button.dataset.mobileKey;
+  const press = event => {
+    event.preventDefault();
+    button.setPointerCapture?.(event.pointerId);
+    if (!paused) pressedKeys.add(key);
+  };
+  const release = event => {
+    event.preventDefault();
+    pressedKeys.delete(key);
+  };
+  button.addEventListener("pointerdown", press);
+  button.addEventListener("pointerup", release);
+  button.addEventListener("pointercancel", release);
+  button.addEventListener("pointerleave", release);
+});
+
 function updateTechnician(deltaTime) {
   let horizontal = 0;
   let vertical = 0;
