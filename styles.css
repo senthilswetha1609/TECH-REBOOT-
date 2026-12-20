@@ -101,11 +101,81 @@ body {
   height: 0;
   min-height: 0;
   overflow: hidden;
+  position: relative;
   border: 1px solid rgba(73, 215, 255, 0.38);
   border-radius: 8px;
   background: #050b18;
   box-shadow: 0 0 28px rgba(73, 215, 255, 0.12), inset 0 0 45px rgba(73, 215, 255, 0.055);
 }
+
+.gameplay-info-panel {
+  position: absolute;
+  z-index: 4;
+  top: 18px;
+  left: 18px;
+  width: 178px;
+  padding: 10px 12px;
+  border: 1px solid rgba(73, 215, 255, 0.48);
+  border-radius: 7px;
+  background: rgba(4, 10, 25, 0.92);
+  box-shadow: 0 0 22px rgba(73, 215, 255, 0.12);
+  color: #dff8ff;
+  font-family: Consolas, "Courier New", monospace;
+  text-align: left;
+}
+
+.gameplay-info-panel .panel-title {
+  margin-bottom: 7px;
+  color: #49d7ff;
+  font-size: 0.64rem;
+  font-weight: 800;
+  letter-spacing: 0.14em;
+  text-align: center;
+}
+
+.gameplay-info-panel dl { margin: 0; }
+.gameplay-info-panel dl div {
+  display: flex;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 3px 0;
+  border-top: 1px solid rgba(73, 215, 255, 0.12);
+  font-size: 0.58rem;
+}
+.gameplay-info-panel dt { color: #78a8bd; }
+.gameplay-info-panel dd {
+  margin: 0;
+  color: #65f5a6;
+  font-weight: 800;
+  text-align: right;
+}
+
+.time-up-message {
+  position: absolute;
+  z-index: 8;
+  left: 50%;
+  top: 50%;
+  transform: translate(-50%, -50%);
+  padding: 14px 24px;
+  border: 2px solid #ff4d6d;
+  border-radius: 8px;
+  background: rgba(5, 11, 24, 0.96);
+  color: #ff4d6d;
+  font-family: Consolas, "Courier New", monospace;
+  font-size: clamp(1.1rem, 3vw, 2.2rem);
+  font-weight: 900;
+  letter-spacing: 0.12em;
+  box-shadow: 0 0 34px rgba(255, 77, 109, 0.48);
+  white-space: nowrap;
+}
+
+.level-info-panel {
+  top: 92px;
+  left: 24px;
+  width: 170px;
+}
+
+.game-screen > .time-up-message { position: fixed; }
 
 #game-area-canvas {
   display: block;

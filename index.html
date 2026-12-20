@@ -42,6 +42,17 @@
         <canvas id="game-area-canvas" width="1280" height="720">
           Your browser does not support HTML5 canvas.
         </canvas>
+        <aside class="gameplay-info-panel" aria-label="Gameplay information">
+          <div class="panel-title">MISSION DATA</div>
+          <dl>
+            <div><dt>Current level</dt><dd id="welcome-level">1</dd></div>
+            <div><dt>Current score</dt><dd id="welcome-score">0</dd></div>
+            <div><dt>Remaining time</dt><dd id="welcome-time">03:00</dd></div>
+            <div><dt>Circuits repaired</dt><dd id="welcome-repaired">0</dd></div>
+            <div><dt>Circuits damaged</dt><dd id="welcome-damaged">4</dd></div>
+          </dl>
+        </aside>
+        <div id="welcome-time-up" class="time-up-message hidden" role="alert">TIME'S UP!</div>
       </div>
       <button id="back-menu-button" class="back-button compact-back-button" type="button">
         <b aria-hidden="true">‹</b>
@@ -79,6 +90,17 @@
         </div>
         <div id="level-score" class="level-score" aria-label="Current score">SCORE 0000</div>
       </header>
+      <aside class="gameplay-info-panel level-info-panel" aria-label="Gameplay information">
+        <div class="panel-title">MISSION DATA</div>
+        <dl>
+          <div><dt>Current level</dt><dd id="level-current">1</dd></div>
+          <div><dt>Current score</dt><dd id="level-current-score">0</dd></div>
+          <div><dt>Remaining time</dt><dd id="level-time">03:00</dd></div>
+          <div><dt>Circuits repaired</dt><dd id="level-repaired">0</dd></div>
+          <div><dt>Circuits damaged</dt><dd id="level-damaged">2</dd></div>
+        </dl>
+      </aside>
+      <div id="level-time-up" class="time-up-message hidden" role="alert">TIME'S UP!</div>
 
       <div class="canvas-wrap">
         <canvas id="game-canvas" width="960" height="540">

@@ -65,6 +65,43 @@ const CIRCUIT_REPAIR_POINTS = 100;
 const MACHINE_REPAIR_BONUS = 500;
 const repairScoreText = document.getElementById("repair-score");
 const levelScoreText = document.getElementById("level-score");
+const GAME_DURATION_SECONDS = 180;
+let remainingTime = GAME_DURATION_SECONDS;
+let timerInterval = null;
+let timeUp = false;
+
+const welcomeLevelText = document.getElementById("welcome-level");
+const welcomeScoreText = document.getElementById("welcome-score");
+const welcomeTimeText = document.getElementById("welcome-time");
+const welcomeRepairedText = document.getElementById("welcome-repaired");
+const welcomeDamagedText = document.getElementById("welcome-damaged");
+const welcomeTimeUpMessage = document.getElementById("welcome-time-up");
+const levelCurrentText = document.getElementById("level-current");
+const levelCurrentScoreText = document.getElementById("level-current-score");
+const levelTimeText = document.getElementById("level-time");
+const levelRepairedText = document.getElementById("level-repaired");
+const levelDamagedText = document.getElementById("level-damaged");
+const levelTimeUpMessage = document.getElementById("level-time-up");
+
+function formatTime(seconds) {
+  const minutes = Math.floor(seconds / 60);
+  const secs = seconds % 60;
+  return `${String(minutes).padStart(2, "0")}:${String(secs).padStart(2, "0")}`;
+}
+
+function updateGameplayPanel() {
+  if (welcomeLevelText) welcomeLevelText.textContent = String(levelIndex + 1);
+  if (welcomeScoreText) welcomeScoreText.textContent = String(score);
+  if (welcomeTimeText) welcomeTimeText.textContent = formatTime(remainingTime);
+  if (welcomeRepairedText) welcomeRepairedText.textContent = String(repairedConnections.size);
+  if (welcomeDamagedText) welcomeDamagedText.textContent = String(repairModules.length - repairedConnections.size);
+
+  if (levelCurrentText) levelCurrentText.textContent = String(levelIndex + 1);
+  if (levelCurrentScoreText) levelCurrentScoreText.textContent = String(score);
+  if (levelTimeText) levelTimeText.textContent = formatTime(remainingTime);
+  if (levelRepairedText) levelRepairedText.textContent = String(wires.length);
+  if (levelDamagedText) levelDamagedText.textContent = String(Math.max(0, levels[levelIndex].pairs - wires.length));
+}
 
 function formatScore(value) {
   return `SCORE ${String(value).padStart(4, "0")}`;
@@ -74,6 +111,34 @@ function updateScoreDisplay() {
   const text = formatScore(score);
   if (repairScoreText) repairScoreText.textContent = text;
   if (levelScoreText) levelScoreText.textContent = text;
+  updateGameplayPanel();
+}
+
+function stopCountdown() {
+  if (timerInterval) {
+    window.clearInterval(timerInterval);
+    timerInterval = null;
+  }
+}
+
+function startCountdown() {
+  stopCountdown();
+  remainingTime = GAME_DURATION_SECONDS;
+  timeUp = false;
+  if (welcomeTimeUpMessage) welcomeTimeUpMessage.classList.add("hidden");
+  if (levelTimeUpMessage) levelTimeUpMessage.classList.add("hidden");
+  updateGameplayPanel();
+  timerInterval = window.setInterval(() => {
+    remainingTime = Math.max(0, remainingTime - 1);
+    updateGameplayPanel();
+    if (remainingTime === 0) {
+      stopCountdown();
+      timeUp = true;
+      if (welcomeTimeUpMessage) welcomeTimeUpMessage.classList.remove("hidden");
+      if (levelTimeUpMessage) levelTimeUpMessage.classList.remove("hidden");
+      pressedKeys.clear();
+    }
+  }, 1000);
 }
 
 function resetRepairGame() {
@@ -89,6 +154,7 @@ function resetRepairGame() {
   }
   score = 0;
   updateScoreDisplay();
+  startCountdown();
 }
 
 function showRepairWarning(message) {
@@ -155,6 +221,7 @@ function startGameAreaAnimation() {
 }
 
 function showScreen(name) {
+  if (name === "complete" || name === "start") stopCountdown();
   Object.entries(screens).forEach(([key, screen]) => {
     if (key === name) {
       screen.classList.remove("hidden");
@@ -694,7 +761,7 @@ function canvasToGameArea(event) {
 }
 
 gameAreaCanvas.addEventListener("pointerdown", event => {
-  if (screens.welcome.classList.contains("hidden")) return;
+  if (screens.welcome.classList.contains("hidden") || timeUp) return;
   const point = canvasToGameArea(event);
   const machineX = gameAreaCanvas.width * 0.68;
   const machineY = gameAreaCanvas.height * 0.58;
@@ -788,6 +855,7 @@ function makeLevel(index) {
   progressText.textContent = `${index + 1} / 5`;
   progressBar.style.width = `${((index + 1) / 5) * 100}%`;
   statusText.textContent = "Connect matching components to restore the machine.";
+  updateGameplayPanel();
   draw();
 }
 
@@ -899,7 +967,7 @@ function connectedNode(node) {
 }
 
 canvas.addEventListener("pointerdown", event => {
-  if (completed) return;
+  if (completed || timeUp) return;
   const point = canvasPoint(event);
   const node = nodeAt(point);
   if (node && node.side === "left" && !connectedNode(node)) {
@@ -928,6 +996,7 @@ canvas.addEventListener("pointerup", event => {
       wires.push({ from: start.from, to: target, color: start.color });
       score += CIRCUIT_REPAIR_POINTS;
       updateScoreDisplay();
+      updateGameplayPanel();
       statusText.textContent = "Connection secured.";
       if (wires.length === levels[levelIndex].pairs) {
         completed = true;
@@ -959,12 +1028,16 @@ document.getElementById("start-button").addEventListener("click", () => {
   showScreen("welcome");
 });
 
-document.getElementById("back-menu-button").addEventListener("click", () => showScreen("start"));
+document.getElementById("back-menu-button").addEventListener("click", () => {
+  stopCountdown();
+  showScreen("start");
+});
 
 document.getElementById("restart-button").addEventListener("click", () => makeLevel(levelIndex));
 
 document.getElementById("play-again-button").addEventListener("click", () => {
   levelIndex = 0;
+  stopCountdown();
   showScreen("start");
 });
 
