@@ -45,6 +45,23 @@ body {
 }
 .hidden { display: none !important; }
 
+.final-victory {
+  border-color: rgba(217, 140, 255, 0.72) !important;
+  background:
+    radial-gradient(circle at 50% 42%, rgba(217, 140, 255, 0.24), transparent 34%),
+    linear-gradient(rgba(217, 140, 255, 0.04) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(217, 140, 255, 0.04) 1px, transparent 1px),
+    rgba(7, 17, 31, 0.96) !important;
+  background-size: auto, 28px 28px, 28px 28px, auto;
+  box-shadow: 0 0 70px rgba(217, 140, 255, 0.28), inset 0 0 90px rgba(217, 140, 255, 0.08) !important;
+  animation: victory-pulse 2.4s ease-in-out infinite alternate;
+}
+
+@keyframes victory-pulse {
+  from { filter: brightness(1); }
+  to { filter: brightness(1.14); }
+}
+
 .welcome-screen {
   position: relative;
   min-height: 620px;
